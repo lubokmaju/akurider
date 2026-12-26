@@ -31,6 +31,7 @@
     <fieldset class="hanyaJari"><legend>Cara kawal</legend><div class="deret" id="pKawal"></div></fieldset>
     <label class="suis"><input type="checkbox" id="solat"><i></i>Ingatkan waktu solat</label>
     </div>
+    <button type="button" id="bRamai" hidden><span>Main bersama</span><em>Sendiri</em></button>
     <div class="aksi"><button type="submit" id="mula">Mula kerja</button><button type="button" id="sambung" hidden>Sambung</button></div>
   </form>
   <button type="button" id="bPasang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M5 20h14"/></svg>Pasang di skrin utama</button>
@@ -45,12 +46,14 @@
     <div id="tenaga"><span>Tenaga</span><div class="bar"><i></i></div></div>
   </div>
   <div id="arah" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4v10H9V11H5z"/></svg><div><b></b><span></span></div></div>
-  <div id="kanan"><canvas id="peta" width="340" height="340" aria-label="Peta kecil"></canvas><div class="butang"><button id="bKamera" title="Tukar kamera (C)" aria-label="Tukar kamera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button id="bRadio" title="Radio (M)" aria-label="Radio"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.6"/><circle cx="17.500" cy="16" r="2.6"/></svg></button><button id="bLaras" title="Laras kawalan" aria-label="Laras kawalan" aria-controls="laras" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="bJeda" title="Jeda (P)" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
+  <div id="kanan"><canvas id="peta" width="340" height="340" aria-label="Peta kecil"></canvas><button type="button" id="bSapa" hidden aria-expanded="false" aria-controls="sapa"><span></span></button><div class="butang"><button id="bKamera" title="Tukar kamera (C)" aria-label="Tukar kamera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button id="bRadio" title="Radio (M)" aria-label="Radio"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.6"/><circle cx="17.500" cy="16" r="2.6"/></svg></button><button id="bLaras" title="Laras kawalan" aria-label="Laras kawalan" aria-controls="laras" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="bJeda" title="Jeda (P)" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
   <div id="jobSemasa" hidden><b></b><span class="isi"></span><div class="bar"><i></i></div><div class="kaki"><span class="masa"></span><span class="mutu"></span></div></div>
   <div id="laju"><b>0</b><span>km/j</span><em></em></div>
   <button id="bSolat" hidden aria-label="Cari surau atau masjid"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c5 3 8 5 8 9H8c0-4 3-6 8-9zM7 19h18v9h-6v-3a3 3 0 0 0-6 0v3H7zM3 13l1.5-3L6 13v15H3zM26 13l1.5-3 1.5 3v15h-3zM17.6 2.2a3 3 0 1 0 1.6 4.6 2.4 2.4 0 1 1-1.600-4.600z"/></svg><span></span></button>
   <button id="bBadan" data-k="badan" aria-label="Keadaan badan: makan, minum, tandas, rehat"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="badan"><circle cx="16" cy="8" r="4.5"/><path d="M7 28c0-8 3-13 9-13s9 5 9 13z"/></g><g class="perut"><path d="M8 4v8a3 3 0 0 0 2.500 3V28h3V15A3 3 0 0 0 16 12V4h-2v7h-1V4h-2v7h-1V4zM20 4c4 1 5 7 4 13h-1.500v11H20z"/></g><g class="air"><path d="M16 3c7 9 10 13 10 17a10 9 0 0 1-20 0c0-4 3-8 10-17z"/></g><g class="lega"><path d="M7 4h5v11h13c0 5-3 8-6 9l1 5H10l1-6c-3-2-4-5-4-8z"/></g><g class="tenaga"><path d="M18 2 7 18h7l-2 12 12-17h-7z"/></g></svg><span></span><b><i></i></b></button>
+  <div id="namaRider" aria-hidden="true"></div>
   <div id="sembang" aria-hidden="true"></div>
+  <div id="sapa" hidden role="group" aria-label="Sapa rider lain"><div id="sapaL"></div><div><button type="button" id="sapaSiapa">Siapa ada</button><button type="button" id="sapaTutup">Tutup</button></div></div>
   <button id="buat" hidden></button>
   <div id="cakap" role="status" aria-live="polite"></div>
   <div id="laras" hidden><div class="atas"><div class="hanyaJari"><div class="deret" id="lKawal"></div></div><button id="larasSiap">Siap</button></div>
@@ -77,6 +80,17 @@
   <button type="button" id="stMasuk" disabled>Setuju dan masuk</button>
   <button type="button" id="stTarik" hidden>Tarik balik dan padam rekod saya</button>
   <div id="stMuat"><i></i><span></span></div>
+</div></section>
+<section id="ramai" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="rmTajuk"><div>
+  <h2 id="rmTajuk" tabindex="-1">Main bersama</h2>
+  <div id="rmCara" role="group" aria-label="Cara main"><button type="button" data-c="sendiri">Sendiri</button><button type="button" data-c="rawak">Bilik rawak</button><button type="button" data-c="kod">Bilik kawan</button></div>
+  <p id="rmNota"></p>
+  <div id="rmDalam" hidden><span>Kod bilik</span><b></b><button type="button" id="rmKongsi" class="hijau">Hantar kepada kawan</button></div>
+  <div id="rmKawan" hidden><button type="button" id="rmBaru" class="hijau">Buat bilik baru</button><form id="rmMasuk" class="borang"><label for="rmKod">Kod daripada kawan</label><div><input id="rmKod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: K7MPX"><button class="gelap">Masuk bilik</button></div></form></div>
+  <p id="rmPesan" class="ralat" role="status"></p>
+  <ul id="rmSenarai"></ul><p id="rmTiada" hidden>Belum ada rider lain dalam bilik ini.</p>
+  <p class="kecil">Rider lain nampak nama rider, motor dan tempat kau dalam game. Peranti kau bersambung terus dengan peranti mereka, jadi alamat internet (IP) kau boleh dilihat oleh mereka. Pilih Sendiri kalau tak mahu. <a href="privasi.html" target="_blank" rel="noopener">Dasar privasi</a></p>
+  <button type="button" class="tutup">Siap</button>
 </div></section>
 <section id="rekod" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="rkTajuk"><div>
   <h2 id="rkTajuk" tabindex="-1">Kutipan tertinggi</h2><p id="rkOnline"></p><ol id="rkSenarai" class="senaraiCarta"></ol><p id="rkPesan" role="status"></p>

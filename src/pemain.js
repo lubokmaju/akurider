@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { tampal, K } from './bahan.js';
 import { MOTOR } from './tetapan.js';
-import { RiderManusia, KAIN, campur, E } from './rider.js';
+import { RiderManusia, klonRangka, KAIN, campur, E } from './rider.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), had = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, halus = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const t1 = V(), t2 = V(), t3 = V(), m4 = new THREE.Matrix4();
 /** arah anggota: paksi -Y ke sasaran, -Z menghala ke kutub */
@@ -25,6 +25,8 @@ export class Rider {
     S.forEach((s, i) => { const A = V(s * .192, .432, 0).applyMatrix4(b.matrix); for (const l of [this.lb]) { duaTulang(this.la[i], l[i], A, tangan[i], .28, .285, V(s * .9, -.8, .5)); } this.lk[i].position.copy(this.lb[i].position); this.lk[i].quaternion.copy(this.lb[i].quaternion); const Pg = V(s * .085, -.015, 0).applyMatrix4(b.matrix); duaTulang(this.ph[i], this.bt[i], Pg, kaki[i], .43, .45, V(s * .32, .35, -1)); });
   }
 }
+const kotakSiap = {}; /** beg yang sama dikongsi antara rider, supaya tukar platform tak bazir memori */
+export function kotakKongsi(p) { return (kotakSiap[p.id] ||= kotakHantar(p)).clone(); }
 export function kotakHantar(p) { // beg terma warna platform
   const c = document.createElement('canvas'), n = 512; c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = p.warna; x.fillRect(0, 0, n, n); x.fillStyle = p.gelap; x.fillRect(0, 0, n, 84);
   // zip, jalur pemantul berpetak, poket, jahitan
@@ -37,10 +39,10 @@ export function kotakHantar(p) { // beg terma warna platform
   const m = new THREE.Mesh(g, tampal(new THREE.MeshStandardMaterial({ map: t, roughness: .86, envMapIntensity: .4 }), { ...KAIN, kunci: 'beg', normal: KAIN.normal.replace('.055', '.022') })); m.castShadow = true; return m;
 }
 export class Pemain {
-  constructor(G, B, adegan) {
+  constructor(G, B, adegan, lain = false) { // lain = rider pemain lain: tiada lampu suluh, tiada fizik
     Object.assign(this, { B }); this.akar = new THREE.Group(); this.motor = new THREE.Group(); this.akar.add(this.motor); adegan.add(this.akar); this.p = this.akar.position; this.h = 0; this.v = 0; this.st = 0; this.lean = 0; this.pit = 0; this.y0 = 0; this.gegar = 0; this.mati = 0; this.pancit = false; this.km = 0; this.kunci = false; this.jatuh = 0; this.arahLihat = 0;
     this.G = G; this.tubuh = new THREE.Group(); this.motor.add(this.tubuh);
-    this.rider = new RiderManusia(G.rider); this.akar.add(this.rider.g); this.tolak = false; this.tunggu = false; this.rasa = 1; this.lampu = new THREE.SpotLight(0xfff0d0, 0, 42, .50, .8, 1.3); this.lampu.position.set(0, .95, -.5); this.lampu.target.position.set(0, -.4, -12); this.motor.add(this.lampu, this.lampu.target);
+    this.rider = new RiderManusia(lain ? { scene: klonRangka(G.riderAsal) } : G.rider); this.akar.add(this.rider.g); this.tolak = false; this.tunggu = false; this.rasa = 1; if (!lain) { this.lampu = new THREE.SpotLight(0xfff0d0, 0, 42, .50, .8, 1.3); this.lampu.position.set(0, .95, -.5); this.lampu.target.position.set(0, -.4, -12); this.motor.add(this.lampu, this.lampu.target); }
     this.pasang(MOTOR[0], G.kapcai); this.asap = []; this.bauk = V(); this.laju = V();
   }
   /** pasang model motor M (tetapan MOTOR) daripada gltf, warna = indeks warna */
@@ -52,7 +54,7 @@ export class Pemain {
     this.ster = new THREE.Group(); this.ster.position.copy(N.stereng.position); this.tubuh.add(this.ster); const pw = N.roda_d.position.clone().sub(N.stereng.position); N.stereng.position.set(0, 0, 0); N.roda_d.position.copy(pw); this.ster.add(N.stereng, N.roda_d); this.paksi = V(0, Math.cos(.454), Math.sin(.454));
     this.jarum = new THREE.Mesh(new THREE.BoxGeometry(.0022, .0014, .026).translate(0, 0, -.010), new THREE.MeshBasicMaterial({ color: 0xff3020 })); this.jarum.position.set(0, 1.076 - .86, -.329 + .372); this.ster.add(this.jarum); if (this.kotak) this.kotak.position.y = M.kotak;
   }
-  warna(p, gaya) { this.pf = p; this.gaya = gaya; this.rider.pakai(p, gaya, this.bajuHujan); if (this.kotak) this.motor.remove(this.kotak); this.kotak = kotakHantar(p); this.kotak.position.set(0, this.M.kotak, .83); this.motor.add(this.kotak); }
+  warna(p, gaya) { this.pf = p; this.gaya = gaya; this.rider.pakai(p, gaya, this.bajuHujan); if (this.kotak) this.motor.remove(this.kotak); this.kotak = document.fonts.check('900 122px Rubik') ? kotakKongsi(p) : kotakHantar(p); this.kotak.position.set(0, this.M.kotak, .83); this.motor.add(this.kotak); }
   letak(x, z, h, y = 0) { this.p.set(x, y, z); this.h = h; this.v = 0; this.y0 = y; this.jatuh = 0; this.tolak = this.tunggu = false; this.wt = 0; }
   /** bangun selepas jatuh: terus tunggang, atau berdiri dan tolak motor */
   bangun(tolak) { this.tunggu = false; this.tolak = !!tolak; this.jatuh = Math.min(this.jatuh, .9); }
@@ -66,10 +68,12 @@ export class Pemain {
     for (const q of halang || []) { const ex = this.p.x - q.x, ez = this.p.z - q.z, c = Math.cos(q.a), si2 = Math.sin(q.a), lx = ex * c + ez * si2, lz = -ex * si2 + ez * c, hx = q.l / 2 + .32, hz = q.w / 2 + .30; if (Math.abs(lx) < hx && Math.abs(lz) < hz && Math.abs((q.y || 0) - this.p.y) < 2) { const px = hx - Math.abs(lx), pz = hz - Math.abs(lz); let nx, nz; if (pz < px) { const g = Math.sign(lz) || 1; nx = -si2 * g; nz = c * g; this.p.x += nx * pz; this.p.z += nz * pz; } else { const g = Math.sign(lx) || 1; nx = c * g; nz = si2 * g; this.p.x += nx * px; this.p.z += nz * px; } const rv = -((dx * v - (q.vx || 0)) * nx + (dz * v - (q.vz || 0)) * nz); if (rv > 5.5) this.rebah('kereta'); if (rv > .5) { this.v *= Math.max(.1, 1 - rv * .15); this.gegar = Math.min(.4, rv * .05); this.bunyiLanggar?.(rv); q.kena?.(rv); } } }
     const lim = [-750, 690, -1000, 1000]; this.p.x = had(this.p.x, lim[0], lim[1]); this.p.z = had(this.p.z, lim[2], lim[3]);
     const g = B.tinggi(this.p.x, this.p.z, this.p.y), dy = g - this.p.y; if (Math.abs(dy) > .08 && Math.abs(dy) < .3 && s > 2) { this.gegar = Math.max(this.gegar, .05 + s * .006); } this.p.y = halus(this.p.y, g, dy > 0 ? 22 : 13, dt); const g2 = B.tinggi(this.p.x + dx * 1.2, this.p.z + dz * 1.2, this.p.y); this.pit = halus(this.pit, Math.atan2(g2 - g, 1.2) * .8 + had(this.a * .006, -.05, .03), 9, dt);
-    this.lean = halus(this.lean, Math.atan(v * w / 9.8) * .95, 7, dt); this.gegar = Math.max(0, this.gegar - dt * .5); this.laju.set(dx * v, 0, dz * v); this.w = w;
-    // rupa
-    this.akar.rotation.y = this.h; const j = this.jatuh, gg = Math.sin(K.uMasa.value * 61) * this.gegar * .06, jx = j > 0 ? this.sisi * (j > .9 ? Math.min(1, (3.4 - j) * 3.2) : j / .9) * 1.32 : 0; const tb = this.pancit ? Math.abs(Math.sin(this.km * 3.3)) * .012 - .012 : 0; this.motor.rotation.set(this.pit + gg + (this.pancit ? .008 : 0), 0, -this.lean * (tl ? .2 : 1) + jx + (this.wt || 0) * .05 * (j > 0 ? 0 : 1), 'YXZ'); this.motor.position.set(0, tb + Math.abs(jx) * .16 + Math.abs(gg) * .5 + Math.sin(K.uMasa.value * 90) * .0008, 0);
-    this.ster.quaternion.setFromAxisAngle(this.paksi, had(-this.st * (.52 / (1 + s * .22)) - w * .05, -.6, .6)); this.N.roda_d.rotation.x -= v * dt / this.jr[0]; this.N.roda_b.rotation.x -= v * dt / this.jr[1]; this.jarum.rotation.y = -had(s * 3.6 / 120, 0, 1.05) * 4.52 + 2.27; this.bm.lampu_belakang && (this.bm.lampu_belakang.emissiveIntensity = m.brek ? 3.4 : .35 + K.uMalam.value * .9); this.bm.lampu_depan && (this.bm.lampu_depan.emissiveIntensity = .7 + K.uMalam.value * 4); this.lampu.intensity = K.uMalam.value * 80; this.bm.meter && (this.bm.meter.emissiveIntensity = .15 + K.uMalam.value * .6);
+    this.lean = halus(this.lean, Math.atan(v * w / 9.8) * .95, 7, dt); this.gegar = Math.max(0, this.gegar - dt * .5); this.laju.set(dx * v, 0, dz * v); this.w = w; this.rupa(dt, m.brek, w);
+  }
+  /** letak semua bahagian motor dan rider ikut keadaan sekarang */
+  rupa(dt, brek, w) {
+    const v = this.v, s = Math.abs(v), tl = this.tolak; this.akar.rotation.y = this.h; const j = this.jatuh, gg = Math.sin(K.uMasa.value * 61) * this.gegar * .06, jx = j > 0 ? this.sisi * (j > .9 ? Math.min(1, (3.4 - j) * 3.2) : j / .9) * 1.32 : 0; const tb = this.pancit ? Math.abs(Math.sin(this.km * 3.3)) * .012 - .012 : 0; this.motor.rotation.set(this.pit + gg + (this.pancit ? .008 : 0), 0, -this.lean * (tl ? .2 : 1) + jx + (this.wt || 0) * .05 * (j > 0 ? 0 : 1), 'YXZ'); this.motor.position.set(0, tb + Math.abs(jx) * .16 + Math.abs(gg) * .5 + Math.sin(K.uMasa.value * 90) * .0008, 0);
+    this.ster.quaternion.setFromAxisAngle(this.paksi, had(-this.st * (.52 / (1 + s * .22)) - w * .05, -.6, .6)); this.N.roda_d.rotation.x -= v * dt / this.jr[0]; this.N.roda_b.rotation.x -= v * dt / this.jr[1]; this.jarum.rotation.y = -had(s * 3.6 / 120, 0, 1.05) * 4.52 + 2.27; this.bm.lampu_belakang && (this.bm.lampu_belakang.emissiveIntensity = brek ? 3.4 : .35 + K.uMalam.value * .9); this.bm.lampu_depan && (this.bm.lampu_depan.emissiveIntensity = .7 + K.uMalam.value * 4); if (this.lampu) this.lampu.intensity = K.uMalam.value * 80; this.bm.meter && (this.bm.meter.emissiveIntensity = .15 + K.uMalam.value * .6);
     this.riderPose(dt, j, s);
   }
   /** pose: menunggang, menolak motor di sebelah kiri, atau terbaring, dicampur supaya peralihan licin */

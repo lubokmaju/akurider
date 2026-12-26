@@ -24,6 +24,11 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 - `tools/` skrip Python dan Blender yang menghasilkan peta, model dan tekstur
 - `source/` data peta mentah kawasan contoh
 
+## Main bersama
+- `src/talian.js` sambungan (Supabase temukan pemain, WebRTC bawa gerakan), `src/riderlain.js` rider lain dalam bandar, `src/ramai.js` skrin bilik dan sapaan
+- Satu bilik 8 rider. Rider lain tak berlanggar dengan kau. Trafik, cuaca dan jam dijana di peranti masing-masing
+- Tiada pelayan TURN, jadi sesetengah rangkaian telefon tak dapat bersambung antara satu sama lain
+
 ## Kredit
 - Data peta © penyumbang [OpenStreetMap](https://www.openstreetmap.org/copyright), melalui [Overture Maps](https://overturemaps.org), lesen ODbL
 - [three.js](https://threejs.org) (MIT), fon Bowlby One dan Rubik (OFL)

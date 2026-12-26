@@ -1,0 +1,63 @@
+// Main bersama: pilihan bilik, sapaan siap, senarai rider. Tutup secara asal; pemain sendiri yang hidupkan.
+import { Talian } from './talian.js';
+import { RiderLain, BIT } from './riderlain.js';
+import { id, ingat } from './kira.js';
+import { bukaT, tutupT } from './tetingkap.js';
+const $ = q => document.querySelector(q), KEY = 'akurider_ramai', SAPA = ['Jom!', 'Hati-hati', 'Jalan jem', 'Ikut aku', 'Tunggu aku', 'Terima kasih'], had = (v, a, b) => Math.max(a, Math.min(b, v));
+const RALAT = { internet: 'Tak dapat sambung ke pelayan. Cuba lagi sekejap lagi.', tiada: 'Kod itu tak jumpa. Semak semula dengan kawan kau, atau buat bilik baru.', penuh: 'Bilik itu dah penuh, 8 rider.', tak_boleh: 'Persetujuan kau belum sampai ke pelayan. Muat semula game dan cuba lagi.', sibuk: 'Terlalu banyak bilik sekarang. Cuba lagi sekejap lagi.' };
+export class Ramai {
+  /** o: { s, pm, cakap, jeda, ...untuk RiderLain } */
+  constructor(o) {
+    this.o = o; this.s = o.s; this.pm = o.pm; this.L = new RiderLain({ ...o, bekas: $('#namaRider') }); this.cara = null; this.kod = null; this.boleh = !!(id || window.__ujiPelayan) && typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function'; if (!this.boleh) return;
+    this.T = new Talian({ ahli: () => this.lukis(), masuk: k => { this.L.tambah(k); this.T.siar(this.info(), k); if (this.s.main) o.cakap(`${k.nama} masuk`); }, keluar: k => { this.L.buang(k); if (this.s.main) o.cakap(`${k.nama} dah keluar`); }, gerak: (k, f) => this.L.gerak(k, f), pesan: (k, m) => this.pesan(k, m), putus: r => { this.henti(RALAT[r] || RALAT.internet); } });
+    try { const m = JSON.parse(ingat.baca(KEY)); if (m?.cara === 'rawak') this.cara = 'rawak'; else if (m?.cara === 'kod' && /^[A-Z0-9]{5}$/.test(m.kod)) { this.cara = 'kod'; this.kod = m.kod; } } catch { }
+    this.ui(); this.f = new Float32Array(10); setInterval(() => this.hantar(), 90); setInterval(() => this.detik(), 1000); addEventListener('pagehide', () => this.T.keluar()); addEventListener('pageshow', e => { if (e.persisted && this.s.main) this.mula(); }); this.lukis();
+    const u = (new URLSearchParams(location.search).get('bilik') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (u.length === 5) addEventListener('akurider:sedia', () => { const st = $('#setuju'), buka = () => { this.buka(); $('#rmKod').value = u; this.pilih('kod'); this.pesanT('Kawan kau ajak main. Tekan Masuk bilik untuk sambung.'); }; if (st.hidden) buka(); else { const m = new MutationObserver(() => { if (st.hidden) { m.disconnect(); buka(); } }); m.observe(st, { attributes: true, attributeFilter: ['hidden'] }); } }, { once: true });
+  }
+  get hidup() { return !!this.T?.hidup; }
+  simpan() { ingat.tulis(KEY, this.cara ? JSON.stringify({ cara: this.cara, kod: this.kod }) : null); }
+  info() { const s = this.s; return { j: 'info', pf: s.pf, gy: s.gaya, mt: s.motor, wm: s.wm }; }
+  pesan(k, m) { if (m.j === 'info') this.L.info(k, m); else if (m.j === 'sapa' && SAPA[m.i] && !this.L.sorok.has(k.sid) && performance.now() > (k.sapaT || 0)) { k.sapaT = performance.now() + 1200; if (!this.L.sapa(k, SAPA[m.i]) && this.s.main) this.o.cakap(`${k.nama}: ${SAPA[m.i]}`); } }
+  /** panggil bila mula kerja */
+  async mula() { if (!this.boleh || !this.cara || this.hidup || this.sibuk) return; await this.sambung(this.cara, this.kod); }
+  async sambung(cara, kod) {
+    this.sibuk = true; this.pesanT('Menyambung…'); this.lukis(); const r = await this.T.masuk(cara, kod); this.sibuk = false; if (r === 'batal') return r; if (r) { if (r === 'tiada' && cara === 'kod' && this.kod === kod) { this.cara = this.kod = null; this.simpan(); } this.pesanT(RALAT[r] || RALAT.internet); if (this.s.main) this.o.cakap(r === 'tiada' ? 'Bilik kawan dah tutup. Kau main sendiri.' : 'Main bersama: ' + (RALAT[r] || RALAT.internet)); }
+    else { this.cara = this.T.cara; this.kod = this.T.kod; this.simpan(); this.pesanT(''); if (this.s.main) this.o.cakap(this.T.kawan.size ? `Main bersama: ${this.T.kawan.size} rider lain dalam bilik` : 'Main bersama hidup. Belum ada rider lain.'); } this.lukis(); return r;
+  }
+  henti(t = '') { this.T.keluar(); this.cara = this.kod = null; this.simpan(); this.pesanT(t); if (t && this.s.main) this.o.cakap('Main bersama: ' + t); this.lukis(); }
+  detik() { if (this.hidup && this.cara === 'rawak' && !this.s.main) { this.T.keluar(); this.lukis(); } const i = JSON.stringify(this.info()); if (i !== this.infoL) { this.infoL = i; this.T.siar(this.info()); } if (!$('#ramai').hidden) this.lukis(); }
+  hantar() {
+    if (!this.hidup || !this.s.main || !this.T.kawan.size) return; const p = this.pm, t = performance.now(), v = Math.abs(p.v), f = this.f, hon = this.o.bunyi.hk ? BIT.hon : 0, bit = (p.brekKini ? BIT.brek : 0) | hon | (p.tolak ? BIT.tolak : 0) | (p.pancit ? BIT.pancit : 0) | (p.bajuHujan ? BIT.hujan : 0) | (this.s.jeda || document.hidden ? BIT.jeda : 0);
+    if (v < .02 && p.jatuh <= 0 && bit === this.bitL && t - (this.tL || 0) < 450) return; this.tL = t; this.bitL = bit; f[0] = t % 8e6; f[1] = p.p.x; f[2] = p.p.y; f[3] = p.p.z; f[4] = Math.atan2(Math.sin(p.h), Math.cos(p.h)); f[5] = this.s.jeda ? 0 : p.v; f[6] = p.lean; f[7] = p.st; f[8] = bit; f[9] = p.jatuh > 0 ? p.jatuh * (p.sisi || 1) : 0; this.T.gerak(f);
+  }
+  kemas(dt) { if (this.L.a.size || this.L.im.visible || this.L.by.visible) this.L.kemas(dt, this.s.main); }
+  peta(...a) { if (this.L.a.size) this.L.peta(...a); }
+  // ---------- skrin
+  ui() {
+    $('#bRamai').hidden = false; $('#bRamai').onclick = () => this.buka(); $('#bSapa').onclick = () => this.sapaan($('#sapa').hidden); $('#sapaTutup').onclick = () => this.sapaan(false); $('#sapaSiapa').onclick = () => { this.sapaan(false); this.o.jeda(); this.buka(); };
+    $('#sapaL').replaceChildren(...SAPA.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { this.sapaan(false); if (performance.now() < (this.sT || 0)) return; this.sT = performance.now() + 1300; this.T.siar({ j: 'sapa', i }); this.o.cakap('Kau: ' + t); }; return b; }));
+    for (const b of document.querySelectorAll('#rmCara button')) b.onclick = () => this.pilih(b.dataset.c); $('#rmBaru').onclick = () => this.sambung('baru'); $('#rmMasuk').onsubmit = e => { e.preventDefault(); const k = $('#rmKod').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.length !== 5) return this.pesanT('Kod bilik ada 5 huruf atau nombor.'); this.sambung('kod', k); };
+    $('#rmKongsi').onclick = async () => { const u = new URL('./', location.href); u.searchParams.set('bilik', this.kod); const d = { title: 'Aku Rider', text: `Jom main Aku Rider dengan aku. Kod bilik: ${this.kod}`, url: u.href }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(`${d.text} ${d.url}`); this.pesanT('Pautan dah disalin. Tampal di WhatsApp kawan kau.'); } } catch (e) { if (e.name !== 'AbortError') this.pesanT(`Beri kod ini kepada kawan kau: ${this.kod}`); } };
+    new MutationObserver(() => { if (!$('#telefon').hidden) this.sapaan(false); }).observe($('#telefon'), { attributes: true, attributeFilter: ['hidden'] }); // tawaran job perlukan ruang yang sama
+    addEventListener('keydown', e => { if (e.code === 'KeyT' && this.s.main && !this.s.jeda && this.hidup && !e.repeat && !e.ctrlKey && !e.metaKey) this.sapaan($('#sapa').hidden); });
+  }
+  sapaan(b) { $('#sapa').hidden = !b; $('#bSapa').setAttribute('aria-expanded', b); }
+  buka() { this.papar = this.cara || 'sendiri'; if (!this.sibuk) this.pesanT(''); this.lukis(); bukaT($('#ramai')); }
+  pilih(c) {
+    this.pesanT(''); if (c === 'sendiri') { this.papar = c; this.henti(); } else if (c === 'rawak') { this.papar = c; if (this.cara !== 'rawak') { this.T.keluar(); this.cara = 'rawak'; this.kod = null; this.simpan(); if (this.s.main) this.sambung('rawak'); } } else this.papar = 'kod'; this.lukis();
+  }
+  pesanT(t) { $('#rmPesan').textContent = t; }
+  lukis() {
+    if (!this.boleh) return; const T = this.T, c = this.papar || this.cara || 'sendiri', n = [...T.kawan.values()], buka = n.filter(k => k.buka).length;
+    $('#bRamai em').textContent = this.cara === 'rawak' ? 'Bilik rawak' : this.cara === 'kod' ? `Bilik kawan ${this.kod || ''}` : 'Sendiri'; $('#bSapa').hidden = !this.hidup; $('#bSapa span').textContent = buka ? `Sapa ${buka}` : 'Tiada lain'; $('#bSapa').setAttribute('aria-label', `Sapa rider lain, ${buka} dalam bilik`); if (!this.hidup) this.sapaan(false);
+    for (const b of document.querySelectorAll('#rmCara button')) b.setAttribute('aria-pressed', b.dataset.c === c); const dlm = this.hidup && this.cara === 'kod'; $('#rmKawan').hidden = c !== 'kod' || dlm; $('#rmDalam').hidden = c !== 'kod' || !dlm; $('#rmDalam b').textContent = this.kod || ''; $('#rmBaru').disabled = $('#rmMasuk button').disabled = !!this.sibuk;
+    $('#rmNota').textContent = c === 'sendiri' ? 'Hanya kau dan trafik biasa. Tiada sambungan dengan pemain lain.' : c === 'rawak' ? 'Kau masuk bilik dengan sampai 7 rider lain yang tengah main. Sambungan bermula bila kau mula kerja.' : dlm ? 'Beri kod ini kepada kawan. Sampai 8 rider dalam satu bilik.' : 'Buat bilik dan beri kodnya kepada kawan, atau isi kod yang kawan kau beri.';
+    const ul = $('#rmSenarai'), ada = this.hidup ? n : [], tulis = (e, t) => { if (e.textContent !== t) e.textContent = t; }; for (const li of [...ul.children]) if (!ada.some(k => k.sid === li.dataset.s)) li.remove();
+    for (const k of ada) {
+      let li = [...ul.children].find(q => q.dataset.s === k.sid); if (!li) { li = document.createElement('li'); li.dataset.s = k.sid; const t = document.createElement('button'); t.type = 'button'; t.onclick = () => { const S = this.L.sorok; S.has(k.sid) ? S.delete(k.sid) : S.add(k.sid); this.lukis(); }; li.append(document.createElement('span'), document.createElement('small'), t); ul.append(li); }
+      const [a, b, t] = li.children, r = this.L.a.get(k.sid), so = this.L.sorok.has(k.sid), d = r?.nampak ? Math.hypot(r.x - this.pm.p.x, r.z - this.pm.p.z) : 0; tulis(a, k.nama); tulis(t, so ? 'Tunjuk' : 'Sorok'); t.setAttribute('aria-label', `${t.textContent} ${k.nama}`);
+      tulis(b, so ? 'Disorok' : k.gagal ? 'Talian tak dapat sambung' : !k.buka ? 'Menyambung…' : !r?.nampak ? 'Di menu' : !this.s.main ? 'Tengah main' : (d > 950 ? (d / 1000).toFixed(1) + ' km' : Math.round(d / 10) * 10 + ' m') + (r.bit & BIT.jeda ? ', berhenti rehat' : ''));
+    }
+    $('#rmTiada').hidden = !this.hidup || n.length > 0;
+  }
+}
