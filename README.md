@@ -26,7 +26,7 @@ Permainan 3D rider penghantaran di dua bandar sebenar: Kuala Lumpur (Bukit Binta
 
 ## Bandar
 - `src/kota.js` senarai bandar: titik mula, jalan utama, jalan sesak, tempat solat, fail peta. Hanya peta bandar yang dipilih dimuat turun
-- `src/mercu_jb.js` mercu tanda Johor Bahru. Data peta JB tiada tinggi bangunan, jadi tinggi dianggar daripada bilangan tingkat, jenis dan luas bangunan (`tools/bandar_cfg.py`)
+- `src/mercu_jb.js` mercu tanda Johor Bahru. City Square, gerbang dan kedai warisan Tan Hiok Nee, serta hotel di Meldrum dibina ikut gambar jalan. Data peta JB tiada tinggi bangunan, jadi tinggi dianggar daripada bilangan tingkat, jenis dan luas bangunan (`tools/bandar_cfg.py`)
 - Bina semula peta: `BANDAR=jb python tools/bake_map.py`, kemudian `tools/bina_laman.py` dan `tools/bina_tekstur.py` dengan `BANDAR` yang sama. `tools/ambil_peta.py` memuat turun data mentah kawasan baru
 - Data laluan kereta api ringan di JB ialah laluan RTS
 

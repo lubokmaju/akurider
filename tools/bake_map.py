@@ -395,6 +395,13 @@ if JB:
                     c=q.coords; mx,mz=(c[0][0]+c[1][0])/2,(c[0][1]+c[1][1])/2; dl=math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1]) or 1; kiri=Point(mx-(c[1][1]-c[0][1])/dl*.3,mz+(c[1][0]-c[0][0])/dl*.3); q=q if laut.contains(kiri) else q.reverse() # laut di kiri arah garis
                     pantai.append(np.round(np.array(q.coords)*100).astype(int).ravel().tolist())
 dump('tanah',dict(**(dict(laut=tri(laut),luarLaut=tri(luarL),luarTanah=tri(luarT),pantai=pantai) if JB else {}),jalan=tri(road),kaki=tri(walk),turap=tri(pave),rumput=tri(grass),air=tri(water),bebendul=kerb))
+if C.get('warisan'):
+    jn,had,nm=C['warisan']; gr=unary_union([LineString([c[:2] for c in e['p']]) for e in edges if e['n']==jn])
+    for b in B:
+        if b['k']==0 and b['m']<1 and b['p'].area<300 and len(b['p'].exterior.coords)==5 and b['p'].distance(gr)<had: b['n']=nm; b['h']=round(7.6+b['s']*1.5,1)
+        for x,z,n2,t in C['bucu']:
+            if b['p'].contains(Point(x,z)): b['n']=n2; b['h']=t
+    print('warisan',sum(b['n']==nm for b in B),[b['n'] for b in B if b['n'] in [q[2] for q in C['bucu']]])
 dump('bangunan',dict(b=[[b['h'],b['m'],b['k'],b['s'],b['n'],[[round(x*100) for x in c] for c in (list(b['p'].exterior.coords)[:-1] if b['p'].exterior.is_ccw else list(b['p'].exterior.coords)[::-1][:-1])]] for b in B],bumbung=[[[round(v*100) for v in c] for c in p.simplify(.4).exterior.coords][:-1] for p in canopy if p.area>14]))
 dump('perabot',dict(zebra=zebra,isyarat=sig,bas=bus,lampu=lamps,pokok=trees,rel=rail,stesen=stations,poi=poi,menara=tw,kawasan=[x0,z0,x1,z1]))
 sky=[]

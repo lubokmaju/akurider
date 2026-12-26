@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { piawai, K as CAHAYA } from './bahan.js';
 import { sisip } from './bandar.js';
 import { kota } from './kota.js';
-import { MERCU_JB, binaJB } from './mercu_jb.js';
+import { MERCU_JB, binaJB, gerbangJB } from './mercu_jb.js';
 export const MERCU = kota.id === 'jb' ? MERCU_JB : { 'Lot 10': 1, 'Pavilion Kuala Lumpur': 2 };
 const U4 = [[0, 0], [1, 0], [1, 1], [0, 1]], M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** keliling tapak ikut lilitan: titik dan arah luar pada sebarang jarak s */
@@ -57,6 +57,7 @@ export function binaMercu(B, adegan, Bina) {
   const mLed = piawai({ color: 0x050505, roughness: .35, map: tl, side: THREE.DoubleSide }, { kunci: 'led', lampu: 0, kepala: ``, pancar: `{ vec3 q=texture2D(map,vMapUv).rgb; vec2 e=vMapUv*vec2(320.,180.); float f=max(fwidth(e.x),fwidth(e.y)); vec2 s=abs(fract(e)-.5); float tk=mix(1.25*(1.-smoothstep(.30,.48,max(s.x,s.y))),.8,clamp(f*1.6,0.,1.)); totalEmissiveRadiance+=q*tk*(.95-.15*uMalam); }` });
   const led = (K, s0, s1, y0, y1, o) => { const q = { p: [], n: [], u: [], i: [] }, n = Math.max(2, Math.round((s1 - s0) / 1.2)); for (let k = 0; k <= n; k++) { const p = K.di(s0 + (s1 - s0) * k / n); for (const y of [y0, y1]) { q.p.push(p.x + p.n[0] * o, y, p.z + p.n[1] * o); q.n.push(p.n[0], 0, p.n[1]); q.u.push(k / n, y === y0 ? 0 : 1); } if (k) { const a = k * 2 - 2; q.i.push(a, a + 2, a + 3, a, a + 3, a + 1); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); G.setIndex(q.i); const m = new THREE.Mesh(G, mLed); adegan.add(m); hiasan.push(m); birai(K, s0 - .35, s1 + .35, y0 - .4, y0, o + .12, GELAP); birai(K, s0 - .35, s1 + .35, y1, y1 + .4, o + .12, GELAP); tiang(K, s0 - .2, y0, y1, .35, o + .1, GELAP); tiang(K, s1 + .2, y0, y1, .35, o + .1, GELAP); };
   const cari = (K, x, z) => { let bs = 0, bd = 1e9; for (let s = 0; s < K.L; s += .25) { const p = K.di(s), d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; bs = s; } } return bs; }, semak = [];
+  if (kota.gerbang) gerbangJB(kota.gerbang, { B, g, X, tanda, THREE });
   for (const { nama, h, P } of B.mercu) {
     const K = new Keliling(P); if (kota.id === 'jb') { binaJB(nama, h, K, { B, g, jalur, birai, tiang, sirip, bumbung, tanda, teks, led, cari, silau, X, L0, Keliling, PUTIH, KELABU, GELAP }); continue; }
     if (nama === 'Lot 10') { // ---------- LOT 10: muka hijau, penjuru melengkung berkaca, taman di bumbung
