@@ -1,10 +1,17 @@
-// Kiraan pemain tanpa nama: id rawak dalam peranti dan isyarat setiap minit. Tiada nama, email atau lokasi dihantar.
-// Kunci di bawah kunci awam (publishable): hanya boleh panggil denyut(), tak boleh baca atau ubah data.
-const URL_ = 'https://lvpaeoxxkgcohlwqoxjc.supabase.co/rest/v1/rpc/denyut', KUNCI = 'sb_publishable_kLCEu-G26vzwOEtHV69yqw_gcbwPAIq', KEY = 'akurider_id';
-const rasmi = location.hostname === 'lubokmaju.github.io' && !navigator.webdriver; // salinan ujian tak dikira
-function idPeranti() { try { let i = localStorage.getItem(KEY); if (!/^[0-9a-f-]{36}$/.test(i || '')) localStorage.setItem(KEY, i = crypto.randomUUID()); return i; } catch { return null; } }
-if (rasmi) {
-  const id = idPeranti(), hud = document.querySelector('#hud'), alat = matchMedia('(pointer:coarse)').matches ? 'telefon' : 'komputer';
-  const denyut = () => { if (!id || document.hidden || navigator.onLine === false) return; fetch(URL_, { method: 'POST', headers: { apikey: KUNCI, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_pemain: id, p_main: !hud.hidden, p_alat: alat }) }).catch(() => { /* tiada internet: game tetap jalan */ }); };
-  denyut(); setInterval(denyut, 60000); let main = false; new MutationObserver(() => { if (!hud.hidden && !main) { main = true; denyut(); } }).observe(hud, { attributes: true, attributeFilter: ['hidden'] });
+// Sambungan ke pelayan: kiraan pemain tanpa nama, persetujuan, dan rekod kutipan untuk carta.
+// Kunci di bawah kunci awam (publishable): hanya boleh panggil fungsi yang dibuka, tak boleh baca jadual.
+const ASAS = 'https://lvpaeoxxkgcohlwqoxjc.supabase.co/rest/v1/rpc/', KUNCI = 'sb_publishable_kLCEu-G26vzwOEtHV69yqw_gcbwPAIq', KEY = 'akurider_id';
+export const rasmi = location.hostname === 'lubokmaju.github.io' && !navigator.webdriver; // salinan ujian tak dikira
+export const ingat = { baca(k) { try { return localStorage.getItem(k); } catch { return null; } }, tulis(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } } };
+export const id = rasmi ? (() => { let i = ingat.baca(KEY); if (!/^[0-9a-f-]{36}$/.test(i || '')) i = ingat.tulis(KEY, i = crypto.randomUUID()) ? i : null; return i; })() : null;
+export const alat = matchMedia('(pointer:coarse)').matches ? 'telefon' : 'komputer';
+/** panggil fungsi pelayan; pulangkan {ok, isi}. Tiada internet: ok palsu dan game tetap jalan */
+export async function panggil(nama, isi = {}, keepalive = false) {
+  if (window.__ujiPelayan) return window.__ujiPelayan(nama, isi); if (!id) return { ok: false };
+  try { const r = await fetch(ASAS + nama, { method: 'POST', keepalive, headers: { apikey: KUNCI, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_pemain: id, ...isi }) }); return { ok: r.ok, isi: r.ok && r.status !== 204 ? await r.json() : null }; } catch { return { ok: false }; }
 }
+const hud = document.querySelector('#hud'), hantarRekod = k => { const s = window.AR?.s; if (s?.main && s.hantar > 0) return panggil('rekod', { p_nama: ingat.baca('akurider_nama'), p_wang: Math.round(s.wang * 100) / 100, p_hantar: s.hantar }, k); };
+const denyut = () => { if (document.hidden) return; panggil('denyut', { p_main: !hud.hidden, p_alat: alat }).then(() => hantarRekod()); };
+if (id) { denyut(); setInterval(denyut, 60000); let main = false; new MutationObserver(() => { if (!hud.hidden && !main) { main = true; denyut(); } }).observe(hud, { attributes: true, attributeFilter: ['hidden'] }); document.addEventListener('visibilitychange', () => { if (document.hidden) hantarRekod(true); }); }
+/** hantar rekod terkini sekarang, contohnya sebelum buka carta */
+export const kemasRekod = () => Promise.resolve(hantarRekod());

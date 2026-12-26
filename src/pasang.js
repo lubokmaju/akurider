@@ -11,7 +11,7 @@ function papar() {
   for (const t of l) { const i = document.createElement('li'); i.textContent = t; cara.append(i); } cara.hidden = !l.length; b.hidden = !acara; $('#pasangNanti').textContent = acara ? 'Main dulu' : 'Faham, main dulu'; el.hidden = false; (acara ? b : $('#pasangNanti')).focus({ preventScroll: true });
 }
 const tutup = () => { el.hidden = true; };
-function tanya() { if (dahTanya || dipasang() || !diMenu() || Date.now() - baca() < TUNGGU) return; dahTanya = true; papar(); }
+function tanya() { if (!window.dahSetuju || dahTanya || dipasang() || !diMenu() || Date.now() - baca() < TUNGGU) return; dahTanya = true; papar(); }
 const butang = () => { $('#bPasang').hidden = !luar || dipasang() || !(acara || ios || android); };
 function mulaPasang() {
   if (!luar) return; if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
@@ -20,7 +20,7 @@ function mulaPasang() {
   addEventListener('appinstalled', () => { acara = null; tulis(0); tutup(); $('#bPasang').hidden = true; });
   $('#bPasang').onclick = papar; $('#pasangNanti').onclick = () => { tulis(Date.now()); tutup(); };
   $('#pasangYa').onclick = async () => { const a = acara; if (!a) return papar(); acara = null; tutup(); try { await a.prompt(); const p = await a.userChoice; if (p.outcome !== 'accepted') tulis(Date.now()); } catch { } butang(); };
-  if (acara) tanya(); if (ios || android) setTimeout(tanya, 3500); // browser yang tiada tetingkap pasang sendiri
+  addEventListener('akurider:setuju', () => { if (acara || ios || android) setTimeout(tanya, 1500); }); if (acara) tanya(); if (ios || android) setTimeout(tanya, 3500); // browser yang tiada tetingkap pasang sendiri
 }
 /** selepas semua fail dimuat: simpan salinan untuk main tanpa internet */
 async function simpanSalinan() { if (!luar || !('serviceWorker' in navigator)) return; try { const r = await navigator.serviceWorker.ready; r.active.postMessage({ fail: [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map(x => x.name)] }); } catch { } }

@@ -19,6 +19,7 @@
   <h1>Aku<br> Rider</h1>
   <p class="sub">Hantar makanan dan barang di Kuala Lumpur, dari Bukit Bintang ke KLCC.</p>
   <div id="muatan" role="progressbar" aria-label="Memuatkan bandar"><i></i><span>Membuka peta KL</span></div>
+  <button type="button" id="jalur" hidden><b></b><span></span><em></em></button>
   <form id="pilih" hidden>
     <fieldset id="pMotor"><legend>Motor</legend><div class="motor"><button type="button" id="mKiri" aria-label="Motor sebelum"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div class="info" aria-live="polite"><b id="namaMotor"></b><span id="ketMotor"></span><div class="ukur"><span>Laju<i><u id="m_laju"></u></i></span><span>Pecut<i><u id="m_pecut"></u></i></span><span>Kawal<i><u id="m_kawal"></u></i></span></div></div><button type="button" id="mKanan" aria-label="Motor seterusnya"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div><div id="warnaMotor" role="group" aria-label="Warna motor"></div></fieldset>
     <fieldset><legend>Platform</legend><div class="deret" id="pPlatform"></div></fieldset>
@@ -33,7 +34,8 @@
     <div class="aksi"><button type="submit" id="mula">Mula kerja</button><button type="button" id="sambung" hidden>Sambung</button></div>
   </form>
   <button type="button" id="bPasang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M5 20h14"/></svg>Pasang di skrin utama</button>
-  <p class="kredit">Data peta © penyumbang <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> dan <a target="_blank" rel="noopener" href="https://overturemaps.org">Overture Maps</a>. Suara: <a href="https://elevenlabs.io">elevenlabs.io</a>. Game ini kira jumlah pemain dan masa main, tanpa nama atau email.</p>
+  <p class="kredit">Data peta © penyumbang <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> dan <a target="_blank" rel="noopener" href="https://overturemaps.org">Overture Maps</a>. Suara: <a href="https://elevenlabs.io">elevenlabs.io</a>. <button type="button" id="bSyarat">Syarat dan privasi</button> <button type="button" id="bHubungi">Hubungi kami</button></p>
+  <button type="button" id="carta" hidden><b>Kutipan tertinggi</b><ol></ol><p>Belum ada rekod. Jadi yang pertama.</p></button>
 </main>
 <section id="hud" hidden>
   <div id="atasKiri">
@@ -58,9 +60,57 @@
 </section>
 <section id="telefon" hidden aria-label="Tawaran job"><header><b></b><span></span></header><div id="senarai"></div><button id="nanti">Nanti dulu</button></section>
 <section id="pasang" hidden role="dialog" aria-modal="true" aria-labelledby="pasangTajuk"><div><img src="ikon/ikon-192.png" alt="" width="84" height="84"><h2 id="pasangTajuk">Pasang Aku Rider?</h2><p>Game duduk di skrin utama macam app biasa: skrin penuh, dan boleh dibuka walaupun tiada internet.</p><ol hidden></ol><button type="button" id="pasangYa">Pasang</button><button type="button" id="pasangNanti">Main dulu</button></div></section>
+<section id="setuju" hidden role="dialog" aria-modal="true" aria-labelledby="stTajuk"><div>
+  <h2 id="stTajuk" tabindex="-1">Sebelum mula</h2>
+  <div class="syarat">
+    <h3>Hak cipta</h3>
+    <p>Kau boleh main Aku Rider secara percuma. Reka bentuk, kod dan gambar game ini hak pemiliknya, kecuali bahan pihak ketiga yang dinyatakan di menu. Jangan salin, jual atau siarkan semula tanpa izin.</p>
+    <p>Nama bangunan dan tempat milik tuan masing-masing. Game ini tiada kaitan dengan mereka. Platform rider dalam game ialah rekaan.</p>
+    <h3>Maklumat untuk pertandingan</h3>
+    <p>Kami akan buat pertandingan kutipan tertinggi dengan hadiah. Untuk itu kami perlukan <b>nama, email dan nombor telefon</b> kau.</p>
+    <ul><li>Digunakan untuk sahkan pemenang, hubungi kau dan hantar hadiah sahaja.</li><li>Diambil hanya bila kau sendiri isi borang untuk sertai pertandingan.</li><li>Kalau kau hantar mesej di Hubungi kami, nama dan cara hubung digunakan untuk balas mesej itu.</li><li>Tidak dijual, dan tidak dipaparkan kepada pemain lain. Carta hanya tunjuk nama rider yang kau pilih.</li><li>Game juga simpan masa main, jenis peranti, kutipan dan tarikh kau setuju, dengan nombor rawak. Data disimpan di Supabase, Singapura.</li><li>Kau boleh tarik balik bila-bila masa di Syarat dan privasi, dan semua rekod kau dipadam, termasuk penyertaan pertandingan.</li><li>Bawah 18 tahun: minta izin ibu bapa atau penjaga dulu.</li></ul>
+  </div>
+  <label><input type="checkbox" id="stHak"><i></i><span>Saya setuju dengan syarat hak cipta.</span></label>
+  <label><input type="checkbox" id="stData"><i></i><span>Saya setuju berkongsi nama, email dan nombor telefon untuk pertandingan dan hadiah.</span></label>
+  <p id="stPesan" role="status"></p>
+  <button type="button" id="stMasuk" disabled>Setuju dan masuk</button>
+  <button type="button" id="stTarik" hidden>Tarik balik dan padam rekod saya</button>
+  <div id="stMuat"><i></i><span></span></div>
+</div></section>
+<section id="rekod" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="rkTajuk"><div>
+  <h2 id="rkTajuk" tabindex="-1">Kutipan tertinggi</h2><p id="rkOnline"></p><ol id="rkSenarai" class="senaraiCarta"></ol><p id="rkPesan" role="status"></p>
+  <form id="rkBorang" class="borang"><label for="rkNama">Nama rider kau di carta</label><div><input id="rkNama" maxlength="16" autocomplete="off" placeholder="Contoh: Abang Kapcai"><button id="rkSimpan" class="gelap">Simpan nama</button></div></form>
+  <button type="button" id="rkTanding" class="gelap" hidden>Lihat pertandingan</button><button type="button" class="tutup">Tutup</button>
+</div></section>
+<section id="tanding" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="tdTajuk"><div>
+  <h2 id="tdTajuk" tabindex="-1"></h2><p id="tdTarikh"></p><p id="tdHadiah"><b>Hadiah</b> <span></span></p><p id="tdStatus" role="status"></p>
+  <ol id="tdSenarai" class="senaraiCarta"></ol><p id="tdPeserta"></p>
+  <details id="tdSyarat"><summary>Syarat pertandingan</summary><p></p></details>
+  <form id="tdBorang" class="borang" novalidate>
+    <label>Nama rider di carta<input id="tdRider" maxlength="16" autocomplete="off"></label>
+    <label>Nama penuh<input id="tdNama" maxlength="80" autocomplete="name"></label>
+    <label>Email<input id="tdEmail" type="email" maxlength="120" autocomplete="email"></label>
+    <label>Nombor telefon<input id="tdTelefon" type="tel" maxlength="20" autocomplete="tel"></label>
+    <p>Nama penuh, email dan telefon hanya dilihat penganjur, untuk hubungi pemenang.</p>
+    <p id="tdRalat" class="ralat" role="alert"></p><button id="tdHantar" class="hijau">Sertai pertandingan</button>
+  </form>
+  <button type="button" id="tdTaja" class="pautan">Nak taja hadiah? Hubungi kami</button><button type="button" class="tutup">Tutup</button>
+</div></section>
+<section id="hubungi" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="hbTajuk"><div>
+  <h2 id="hbTajuk" tabindex="-1">Hubungi kami</h2><p id="hbSiap" role="status" hidden>Mesej kau dah sampai. Kami akan balas melalui email atau telefon yang kau beri.</p>
+  <form id="hbBorang" class="borang" novalidate>
+    <label>Tentang<select id="hbJenis"><option value="taja">Taja hadiah pertandingan</option><option value="masalah">Masalah dalam game</option><option value="lain">Perkara lain</option></select></label>
+    <label>Nama<input id="hbNama" maxlength="80" autocomplete="name"></label>
+    <label>Email atau nombor telefon<input id="hbHubung" maxlength="120" autocomplete="email"></label>
+    <label>Mesej<textarea id="hbIsi" rows="4" maxlength="1500"></textarea></label>
+    <p id="hbRalat" class="ralat" role="alert"></p><button id="hbHantar" class="hijau">Hantar mesej</button>
+  </form><button type="button" class="tutup">Tutup</button>
+</div></section>
 <section id="kad" hidden role="dialog" aria-modal="true"><div></div></section>
-<script type="module" src="src/pasang.js"></script>
 <script type="module" src="src/kira.js"></script>
+<script type="module" src="src/setuju.js"></script>
+<script type="module" src="src/pasang.js"></script>
+<script type="module" src="src/rekod.js"></script>
 <script type="module" src="src/utama.js"></script>
 </body>
 </html>
