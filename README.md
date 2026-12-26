@@ -32,7 +32,9 @@ Permainan 3D rider penghantaran di dua bandar sebenar: Kuala Lumpur (Bukit Binta
 
 ## Main bersama
 - Bilik ikut bandar: kawan yang beri kod dari bandar lain, game tawarkan untuk pindah
-- `src/talian.js` sambungan (Supabase temukan pemain, WebRTC bawa gerakan), `src/riderlain.js` rider lain dalam bandar, `src/ramai.js` skrin bilik dan sapaan
+- `src/talian.js` sambungan (Supabase temukan pemain, WebRTC bawa gerakan), `src/riderlain.js` rider lain dalam bandar, `src/ramai.js` skrin bilik dan sapaan, `src/suara.js` mik bilik, `src/acara.js` konvoi dan lumba hantar
+- Suara guna sambungan WebRTC yang sama. Mik tertutup secara asal dan mati bila keluar bilik
+- Konvoi dan lumba tidak memberi duit, sebab keputusannya dikira di peranti pemain dan tak boleh dicampur dengan carta atau pertandingan. Job dan tempat asal rider dipulangkan selepas acara
 - Satu bilik 8 rider. Rider lain tak berlanggar dengan kau. Trafik, cuaca dan jam dijana di peranti masing-masing
 - Tiada pelayan TURN, jadi sesetengah rangkaian telefon tak dapat bersambung antara satu sama lain
 

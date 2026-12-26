@@ -4,7 +4,7 @@ import { kota } from './kota.js';
 import { SB, KUNCI, panggil } from './kira.js';
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], CUBA = 3, HAD = 7;
 export class Talian {
-  /** d: { ahli(), masuk(k), keluar(k), gerak(k, Float32Array), pesan(k, objek), putus(sebab), sedia(), sekat('penuh' | 'internet') } */
+  /** d: { ahli(), masuk(k), keluar(k), gerak(k, Float32Array), pesan(k, objek), putus(sebab), sedia(), sekat('penuh' | 'internet'), suara(k, track, penerima) } */
   constructor(d) { this.d = d; this.kawan = new Map(); this.sid = this.bilik = this.kod = null; this.tok = 0; }
   get hidup() { return !!this.sid; }
   async masuk(cara, kod) {
@@ -42,26 +42,30 @@ export class Talian {
     if (!m || typeof m.dari !== 'string' || m.dari === this.sid || (m.ke && m.ke !== this.sid)) return; const tok = this.tok; let k = this.kawan.get(m.dari);
     if (!k) { if (!this.tunggu && performance.now() < (this.larang || 0)) return; this.larang = performance.now() + 1500; await this.denyut(); k = this.kawan.get(m.dari); if (!k || tok !== this.tok) return; } // hanya orang yang pelayan sahkan ada dalam bilik
     if (m.j === 'hai') { if (!k.buka && performance.now() - k.akhir > 3000) { k.cuba = Math.min(k.cuba, CUBA - 1); this.usaha(k); } }
-    else if (m.j === 'tawar' && typeof m.sdp === 'string' && m.sdp.length < 9000 && m.dari > this.sid) { const pc = this.pasang(k); k.cuba++; k.akhir = performance.now(); await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); await pc.setLocalDescription(); await this.kumpul(pc); if (k.pc === pc) this.isyarat({ j: 'jawab', ke: k.sid, n: m.n, sdp: pc.localDescription.sdp }); }
+    else if (m.j === 'tawar' && typeof m.sdp === 'string' && m.sdp.length < 9000 && m.dari > this.sid) { const pc = this.pasang(k); k.cuba++; k.akhir = performance.now(); await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); const tx = pc.getTransceivers()[0]; if (tx) { tx.direction = 'sendrecv'; this.pasangMik(k, tx); } await pc.setLocalDescription(); await this.kumpul(pc); if (k.pc === pc) this.isyarat({ j: 'jawab', ke: k.sid, n: m.n, sdp: pc.localDescription.sdp }); }
     else if (m.j === 'jawab' && typeof m.sdp === 'string' && m.sdp.length < 9000 && k.pc?.signalingState === 'have-local-offer' && m.n === k.n) await k.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
   }
   /** satu pihak sahaja yang tawar (sid lebih besar), supaya tawaran tak bertembung */
   async usaha(k) {
     k.akhir = performance.now(); k.cuba++; if (this.sid < k.sid) return this.isyarat?.({ j: 'hai', ke: k.sid });
-    try { const pc = this.pasang(k), n = k.n = Math.floor(Math.random() * 1e9); await pc.setLocalDescription(); await this.kumpul(pc); if (k.pc === pc) this.isyarat({ j: 'tawar', ke: k.sid, n, sdp: pc.localDescription.sdp }); } catch { /* semak() akan cuba lagi */ }
+    try { const pc = this.pasang(k), n = k.n = Math.floor(Math.random() * 1e9); this.pasangMik(k, pc.addTransceiver('audio', { direction: 'sendrecv' })); await pc.setLocalDescription(); await this.kumpul(pc); if (k.pc === pc) this.isyarat({ j: 'tawar', ke: k.sid, n, sdp: pc.localDescription.sdp }); } catch { /* semak() akan cuba lagi */ }
   }
   semak() { const t = performance.now(); for (const k of this.kawan.values()) if (!k.buka && t - k.akhir > 12000) { if (k.cuba < CUBA) this.usaha(k); else if (!k.gagal) { k.gagal = true; this.tutup(k); this.d.ahli(); } }
     if (!this.tidur && this.ws?.readyState === 1 && this.kawan.size === HAD && [...this.kawan.values()].every(k => k.buka || k.gagal)) { if (++this.genap >= 3) this.rehat(); } else this.genap = 0; }
   kumpul(pc) { return pc.iceGatheringState === 'complete' ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, 1500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); }); }
   pasang(k) {
-    if (k.buka) { this.tutup(k); this.d.keluar(k); } else this.tutup(k); const pc = k.pc = new RTCPeerConnection({ iceServers: ICE }), a = pc.createDataChannel('gerak', { negotiated: true, id: 0, ordered: false, maxRetransmits: 0 }), b = pc.createDataChannel('pesan', { negotiated: true, id: 1 }); a.binaryType = b.binaryType = 'arraybuffer';
+    if (k.buka) { this.tutup(k); this.d.keluar(k); } else this.tutup(k); const pc = k.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), a = pc.createDataChannel('gerak', { negotiated: true, id: 0, ordered: false, maxRetransmits: 0 }), b = pc.createDataChannel('pesan', { negotiated: true, id: 1 }); a.binaryType = b.binaryType = 'arraybuffer';
+    pc.ontrack = e => { if (k.pc === pc && e.track.kind === 'audio') this.d.suara?.(k, e.track, e.receiver); };
     b.onopen = () => { if (k.pc !== pc) return; k.gerak = a; k.pesan = b; k.buka = true; k.gagal = false; k.cuba = 0; this.d.masuk(k); this.d.ahli(); };
     a.onmessage = e => { const t = performance.now(); if (k.pc !== pc || !(e.data instanceof ArrayBuffer) || e.data.byteLength !== 40) return; if (t - (k.tg || 0) > 1000) { k.tg = t; k.ng = 0; } if (++k.ng > 25) return; const f = new Float32Array(e.data); if (f.every(Number.isFinite)) this.d.gerak(k, f); };
     b.onmessage = e => { const t = performance.now(); if (k.pc !== pc || typeof e.data !== 'string' || e.data.length > 200) return; if (t - (k.tp || 0) > 1000) { k.tp = t; k.np = 0; } if (++k.np > 6) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (m && typeof m === 'object') this.d.pesan(k, m); };
     const putus = () => { if (k.pc !== pc) return; const d = k.buka; this.tutup(k); if (d) { k.akhir = performance.now() - 9000; this.d.keluar(k); this.jaga(); } this.d.ahli(); };
     pc.onconnectionstatechange = () => { const c = pc.connectionState; clearTimeout(k.jp); if (c === 'failed' || c === 'closed') putus(); else if (c === 'disconnected') k.jp = setTimeout(putus, 6000); }; b.onclose = putus; return pc;
   }
-  tutup(k) { const pc = k.pc; clearTimeout(k.jp); k.pc = k.gerak = k.pesan = null; k.buka = false; pc?.close(); }
+  /** mik sendiri: talian suara dah siap dari awal, jadi buka dan tutup mik cuma tukar isi */
+  mik(track) { this.trek = track; for (const k of this.kawan.values()) if (k.tx) this.pasangMik(k, k.tx); }
+  pasangMik(k, tx) { k.tx = tx; tx.sender.replaceTrack(this.trek && !this.sekatMik?.(k.sid) ? this.trek : null).catch(() => { }); }
+  tutup(k) { const pc = k.pc; clearTimeout(k.jp); k.pc = k.gerak = k.pesan = k.tx = null; k.buka = false; pc?.close(); }
   buang(k) { const d = k.buka; this.tutup(k); this.kawan.delete(k.sid); if (d) this.d.keluar(k); }
   gerak(f) { for (const k of this.kawan.values()) if (k.gerak?.readyState === 'open' && k.gerak.bufferedAmount < 4000) k.gerak.send(f); }
   siar(m, k) { const t = JSON.stringify(m); for (const q of k ? [k] : this.kawan.values()) if (q.pesan?.readyState === 'open') q.pesan.send(t); }

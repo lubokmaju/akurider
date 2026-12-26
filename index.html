@@ -54,7 +54,10 @@
   <button id="bBadan" data-k="badan" aria-label="Keadaan badan: makan, minum, tandas, rehat"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="badan"><circle cx="16" cy="8" r="4.5"/><path d="M7 28c0-8 3-13 9-13s9 5 9 13z"/></g><g class="perut"><path d="M8 4v8a3 3 0 0 0 2.500 3V28h3V15A3 3 0 0 0 16 12V4h-2v7h-1V4h-2v7h-1V4zM20 4c4 1 5 7 4 13h-1.500v11H20z"/></g><g class="air"><path d="M16 3c7 9 10 13 10 17a10 9 0 0 1-20 0c0-4 3-8 10-17z"/></g><g class="lega"><path d="M7 4h5v11h13c0 5-3 8-6 9l1 5H10l1-6c-3-2-4-5-4-8z"/></g><g class="tenaga"><path d="M18 2 7 18h7l-2 12 12-17h-7z"/></g></svg><span></span><b><i></i></b></button>
   <div id="namaRider" aria-hidden="true"></div>
   <div id="sembang" aria-hidden="true"></div>
-  <div id="sapa" hidden role="group" aria-label="Sapa rider lain"><div id="sapaL"></div><div><button type="button" id="sapaSiapa">Siapa ada</button><button type="button" id="sapaTutup">Tutup</button></div></div>
+  <div id="sapa" hidden role="group" aria-label="Sapa rider lain"><div id="sapaL"></div><div id="sapaBuat"><button type="button" id="sapaKonvoi">Ajak konvoi</button><button type="button" id="sapaLumba">Ajak lumba hantar</button></div><div><button type="button" id="sapaSiapa">Siapa ada</button><button type="button" id="sapaTutup">Tutup</button></div></div>
+  <button type="button" id="bMik" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="palang" d="M4 4l16 16"/></svg><span></span></button>
+  <div id="ajak" hidden role="group" aria-labelledby="ajT"><b id="ajT"></b><p id="ajK"></p><p id="ajS"></p><div><button type="button" id="ajYa">Ikut</button><button type="button" id="ajTak">Tak nak</button></div></div>
+  <div id="kira" hidden aria-live="assertive"></div>
   <button id="buat" hidden></button>
   <div id="cakap" role="status" aria-live="polite"></div>
   <div id="laras" hidden><div class="atas"><div class="hanyaJari"><div class="deret" id="lKawal"></div></div><button id="larasSiap">Siap</button></div>
@@ -95,8 +98,9 @@
   <div id="rmDalam" hidden><span>Kod bilik</span><b></b><button type="button" id="rmKongsi" class="hijau">Hantar kepada kawan</button></div>
   <div id="rmKawan" hidden><button type="button" id="rmBaru" class="hijau">Buat bilik baru</button><form id="rmMasuk" class="borang"><label for="rmKod">Kod daripada kawan</label><div><input id="rmKod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: K7MPX"><button class="gelap">Masuk bilik</button></div></form></div>
   <p id="rmPesan" class="ralat" role="status"></p>
+  <div id="rmSuara" hidden><b>Suara bilik</b><div id="rmSuaraL" role="group" aria-label="Suara bilik"></div><p class="kecil">Mik tertutup sampai kau buka. Bila terbuka, semua rider dalam bilik boleh dengar kau. Suara terus ke peranti mereka dan kami tak rakam, tetapi orang yang dengar mungkin merakam. Pakai fon kepala supaya tak bergema.</p></div>
   <ul id="rmSenarai"></ul><p id="rmTiada" hidden>Belum ada rider lain dalam bilik ini.</p>
-  <p class="kecil">Rider lain nampak nama rider, motor dan tempat kau dalam game. Peranti kau bersambung terus dengan peranti mereka, jadi alamat internet (IP) kau boleh dilihat oleh mereka. Pilih Sendiri kalau tak mahu. <a href="privasi.html" target="_blank" rel="noopener">Dasar privasi</a></p>
+  <p class="kecil">Rider lain nampak nama rider, motor dan tempat kau dalam game. Konvoi dan lumba hantar diajak dari butang Sapa di jalan. Peranti kau bersambung terus dengan peranti mereka, jadi alamat internet (IP) kau boleh dilihat oleh mereka. Pilih Sendiri kalau tak mahu. <a href="privasi.html" target="_blank" rel="noopener">Dasar privasi</a></p>
   <button type="button" class="tutup">Siap</button>
 </div></section>
 <section id="rekod" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="rkTajuk"><div>

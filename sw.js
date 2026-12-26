@@ -1,5 +1,5 @@
 // Simpan game dalam telefon. Internet dulu (guna ETag, jadi fail yang sama tak dimuat turun semula); tanpa internet atau talian lembap, guna simpanan.
-const SIMPAN = 'aku-rider-15', ASAS = new URL('./', self.location).href;
+const SIMPAN = 'aku-rider-16', ASAS = new URL('./', self.location).href;
 const punya = u => u.startsWith(ASAS) && !u.includes('/sw.js');
 const kunci = u => { const q = new URL(u); q.search = q.hash = ''; if (q.pathname.endsWith('/index.html')) q.pathname = q.pathname.slice(0, -10); return q.href; };
 async function simpan(k, r) { try { const c = await caches.open(SIMPAN), l = await c.match(k), e = r.headers.get('etag') || r.headers.get('last-modified'); if (l && e && e === (l.headers.get('etag') || l.headers.get('last-modified'))) return; await c.put(k, r); } catch { /* ruang penuh: game tetap jalan melalui internet */ } }
