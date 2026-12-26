@@ -5,7 +5,9 @@ import { sisip } from './bandar.js';
 import { kota } from './kota.js';
 import { MERCU_JB, binaJB, gerbangJB, rumahWarisan } from './mercu_jb.js';
 import { MERCU_IPOH, MERCU_ALOR, GAYA, binaUtara, depanJalan, hurufBesar, bukitKapur } from './mercu_utara.js';
-export const MERCU = { jb: MERCU_JB, ipoh: MERCU_IPOH, alor: MERCU_ALOR }[kota.id] || { 'Lot 10': 1, 'Pavilion Kuala Lumpur': 2 };
+import { MERCU_KB, MERCU_KT, GAYA_TIMUR, binaTimur, khasTimur } from './mercu_timur.js';
+Object.assign(GAYA, GAYA_TIMUR);
+export const MERCU = { jb: MERCU_JB, ipoh: MERCU_IPOH, alor: MERCU_ALOR, kb: MERCU_KB, kt: MERCU_KT }[kota.id] || { 'Lot 10': 1, 'Pavilion Kuala Lumpur': 2 };
 const U4 = [[0, 0], [1, 0], [1, 1], [0, 1]], M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** keliling tapak ikut lilitan: titik dan arah luar pada sebarang jarak s */
 /** pecahkan jejaring besar kepada petak 200 m supaya yang di belakang kamera tak dilukis, dengan data padat */
@@ -64,10 +66,11 @@ export function binaMercu(B, adegan, Bina) {
   const led = (K, s0, s1, y0, y1, o) => { const q = { p: [], n: [], u: [], i: [] }, n = Math.max(2, Math.round((s1 - s0) / 1.2)); for (let k = 0; k <= n; k++) { const p = K.di(s0 + (s1 - s0) * k / n); for (const y of [y0, y1]) { q.p.push(p.x + p.n[0] * o, y, p.z + p.n[1] * o); q.n.push(p.n[0], 0, p.n[1]); q.u.push(k / n, y === y0 ? 0 : 1); } if (k) { const a = k * 2 - 2; q.i.push(a, a + 2, a + 3, a, a + 3, a + 1); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); G.setIndex(q.i); const m = new THREE.Mesh(G, mLed); adegan.add(m); hiasan.push(m); birai(K, s0 - .35, s1 + .35, y0 - .4, y0, o + .12, GELAP); birai(K, s0 - .35, s1 + .35, y1, y1 + .4, o + .12, GELAP); tiang(K, s0 - .2, y0, y1, .35, o + .1, GELAP); tiang(K, s1 + .2, y0, y1, .35, o + .1, GELAP); };
   const cari = (K, x, z) => { let bs = 0, bd = 1e9; for (let s = 0; s < K.L; s += .25) { const p = K.di(s), d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; bs = s; } } return bs; }, semak = [];
   if (kota.gerbang) gerbangJB(kota.gerbang, { B, g, X, tanda, THREE });
+  if (kota.khas) khasTimur(kota.khas, { B, g, jalur, birai, tiang, bumbung, tanda, teks, X, L0 });
   if (kota.huruf) hurufBesar(kota.huruf, { B, tanda, teks }); if (kota.bukit) bukitKapur(kota.bukit, kota.papanBukit, adegan, { THREE, Bina, piawai, tanda, teks });
   for (const { nama, h, P } of B.mercu) {
     const K = new Keliling(P); if (kota.id === 'jb') { binaJB(nama, h, K, { B, g, jalur, birai, tiang, sirip, bumbung, tanda, teks, led, cari, silau, X, L0, Keliling, PUTIH, KELABU, GELAP }); continue; }
-    if (GAYA[kota.id]) { const A = { B, g, jalur, birai, tiang, sirip, bumbung, tanda, teks, led, cari, silau, X, L0, Keliling }; if (nama.startsWith('Warisan') && nama !== 'Warisan Bergerbang') { rumahWarisan(nama, h, K, A, GAYA[kota.id], e => depanJalan(B, K, e)); if (P.length !== 4) bumbung(K, h + .1, GAYA[kota.id].atap); } else binaUtara(nama, h, K, A); continue; }
+    if (GAYA[kota.id]) { const A = { B, g, jalur, birai, tiang, sirip, bumbung, tanda, teks, led, cari, silau, X, L0, Keliling }; if (nama.startsWith('Warisan') && nama !== 'Warisan Bergerbang') { rumahWarisan(nama, h, K, A, GAYA[kota.id], e => depanJalan(B, K, e)); if (P.length !== 4) bumbung(K, h + .1, GAYA[kota.id].atap); } else if (GAYA_TIMUR[kota.id]) binaTimur(nama, h, K, A, e => depanJalan(B, K, e)); else binaUtara(nama, h, K, A); continue; }
     if (nama === 'Lot 10') { // ---------- LOT 10: muka hijau, penjuru melengkung berkaca, taman di bumbung
       const H1 = [.055, .36, .13], H2 = [.10, .52, .19], H3 = [.035, .24, .09]; const utara = cari(K, 73, 556), arah = K.di(utara + 4).x < 72 ? 1 : -1, sel = (x, z) => (((cari(K, x, z) - utara) * arah) % K.L + K.L) % K.L, La = sel(60, 657), Lk = sel(42, 596), sb = d => utara + arah * d, jl = (d0, d1, ...r) => jalur(K, Math.min(sb(d0), sb(d1)), Math.max(sb(d0), sb(d1)), ...r), br = (d0, d1, ...r) => birai(K, Math.min(sb(d0), sb(d1)), Math.max(sb(d0), sb(d1)), ...r);
       jl(0, La, 0, 5.4, [.12, .13, .14], X(4, 5.2, 5.4)); br(-.2, La + .2, 5.4, 6.3, 2.1, PUTIH); br(-.2, La + .2, 5.62, 5.80, 2.13, H2); jl(0, La, 5.4, 6.6, KELABU, L0); // kaki lima berbumbung

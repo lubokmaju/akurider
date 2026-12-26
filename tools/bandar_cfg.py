@@ -23,4 +23,18 @@ ALOR=dict(pusat=(100.3680,6.1210),src='source/alor/',data='data/alor/',papan='te
  bucu=[(460,354,'Stesen Keretapi Alor Setar',9),(-635,458,'Menara Tanjung Chali',24)],
  nama=lambda n:'Lebuhraya Darul Aman' if n=='Jalan Butterworth-Alor Setar' else n,
  warisan=[('Jalan Tunku Ibrahim',14,'Warisan Alor Setar'),('Jalan Pekan Cina',12,'Warisan Alor Setar'),('Jalan Penjara Lama',12,'Warisan Alor Setar'),('Jalan Raja',12,'Warisan Alor Setar'),('Jalan Tunku Yaakob',12,'Warisan Alor Setar'),('Jalan Dato Doktor Cheah Toon Lok',12,'Warisan Alor Setar')])
-C=dict(kl=KL,jb=JB,ipoh=IPOH,alor=ALOR)[KOD]
+KB=dict(pusat=(102.23933,6.1265),src='source/kb/',data='data/kb/',papan='textures/jalan_kb',rendah=True,lapang=[(-289,-511),(-526,-529),(-300,-625),(-197,63)],depan=('Pasar Besar Siti Khadijah','KB Mall','Pelangi Mall','Kota Bharu Trade Centre','Bazar Buluh Kubu'),
+ tinggi={'Istana Batu':8,'Muzium Islam':9,'Bank Kerapu':10,'Muzium Kelantan':11,'Pasar Besar Siti Khadijah':17,'Bazar Buluh Kubu':16,'Pelangi Kondominium Blok A':68,'The Laman':20,'Lee Rubber Building':12,'KB Mall':20,'Bazar Tengku Anis':13},
+ bucu=[(-316,-633,'Masjid Muhammadi',11),(-156,-504,'Istana Balai Besar',8),(454,401,'Stadium',12)],
+ warisan=[(j,11,'Warisan Kota Bharu') for j in('Jalan Tok Hakim','Jalan Temenggong','Jalan Kebun Sultan','Jalan Gajah Mati','Jalan Post Office Lama','Jalan Dato Pati','Jalan Pintu Pong','Jalan Ismail','Jalan Padang Garong','Jalan Hilir Pasar','Jalan Hulu Pasar')])
+KT=dict(pusat=(103.13894,5.3330),src='source/kt/',data='data/kt/',papan='textures/jalan_kt',rendah=True,laut=True,lapang=[(-135,-142),(-190,-399),(667,-745)],depan=('Pasar Kedai Payang','Pasar Kedai Payang 1','Mayang Mall','Paya Bunga Square','Paya Bunga Plaza'),
+ tinggi={'Pasar Kedai Payang':15,'Pasar Kedai Payang 1':16,'Bazaar Warisan':12,'Mayang Mall':28,'Paya Bunga Plaza':18,'Paya Bunga Square':34,'Paya Bunga Sentral':16,'Masjid Abidin':10,'Istana Maziah':11,'Menara Permint':62,'Wisma Darul Iman':68,'Wisma Persekutuan':42,'Wisma Perkeso':28,'Yayasan Negeri Terengganu':26,'Econsave':12,'Kwan Tee Than Kampung Tiong':7,'Istana Bukit Jambol':9,'Wisma Permint':30,'Shahbandar Jetty':7},
+ bucu=[(146,337,'Stadium',11)],
+ nama=lambda n:'Jambatan Angkat' if n=='Jalan Ketapang Pantai Baru' else n,
+ # data peta: jambatan angkat keluar dari kawasan main. Sambung ke jalan di darat dan beri pusingan U di hujung utara supaya boleh ditunggang
+ sambung=dict(simpul={'N1':(655,-520,''),'N2':(705,-483,''),'W0':(673,-561,'Jambatan Angkat'),'W1':(646,-880,'Jambatan Angkat'),'E0':(663,-866,'Jambatan Angkat'),'E1':(684,-562,'Jambatan Angkat')},
+  buang=[(725,-497,'W0'),(600,-965,'W1'),(620,-965,'E0'),(735,-500,'E1')],
+  tambah=[('N1',[(666,-524),(672,-538)],'W0'),('W1',[(642,-891),(644,-901),(652,-904),(660,-898),(663,-884)],'E0'),('E1',[(690,-545),(697,-515)],'N2'),((739,-450),[(741,-445),(737,-442)],(731,-444))]),
+ buangB=[(644,-708),(693,-710),(631,-786),(682,-495)],
+ warisan=[(j,12,'Warisan Kuala Terengganu') for j in('Jalan Kampung Cina','Jalan Sultan Zainal Abidin','Jalan Banggol','Jalan Tok Lam','Jalan Masjid Abidin')])
+C=dict(kl=KL,jb=JB,ipoh=IPOH,alor=ALOR,kb=KB,kt=KT)[KOD]

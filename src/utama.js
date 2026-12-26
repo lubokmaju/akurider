@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { K, tekstur } from './bahan.js';
-import { kota, KOTA, pindah } from './kota.js';
+import { kota, KOTA, pindah, belumLihat, belumMasuk, dahLihat } from './kota.js';
 import { iring, IRING } from './iring.js';
 import { bukaT, tutupT } from './tetingkap.js';
 import { binaBandar, Bina } from './bandar.js';
@@ -188,5 +188,6 @@ function gelung(t) {
 const hot = window.claude?.hot; hot?.snapshot?.(() => s.main ? { kerja: ambilKeadaan() } : {});
 muat().then(() => { const g = d => { if (d?.kerja) mulaKerja(d.kerja); }; hot?.ready ? hot.ready(g) : g(hot?.data); window.AR = { klip, PF: PLATFORM, s, pm, trafik, orang, kerja, langit, kam, B, r, mulaKerja, terima, cuacaSet, langkah, K, orb, hidup, ramai, bunyi, radio, set: o => Object.assign(s, o), setDpr: v => { dpr = v; saiz(); } }; }).catch(e => { console.error(e); $('#muatan span').textContent = 'Tak dapat dimuat. Sila muat semula halaman.'; });
 // ---------- pilih bandar
-{ $('#bBandar em').textContent = kota.nama; $('#bBandar').onclick = () => bukaT($('#bandar')); $('.sub').textContent = `Hantar makanan dan barang di ${kota.nama}. ${kota.ket}.`; $('#bdSenarai').replaceChildren(...Object.values(KOTA).map(k => { const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; n.textContent = k.nama; t.textContent = k.ket; e.textContent = k === kota ? 'Kau di sini' : 'Pergi'; b.setAttribute('aria-pressed', k === kota); b.append(n, t, e); b.onclick = () => { if (k === kota) return tutupT($('#bandar')); e.textContent = 'Memuatkan…'; ramai.tukarBandar(); pindah(k.id); }; return b; })); }
+{ const cap = () => { const c = document.createElement('i'); c.className = 'baru'; c.textContent = 'NEW!'; return c; }, bm = belumMasuk(); if (belumLihat().length) $('#bBandar').append(cap());
+  $('#bBandar em').textContent = kota.nama; $('#bBandar').onclick = () => { dahLihat(); $('#bBandar .baru')?.remove(); bukaT($('#bandar')); }; $('.sub').textContent = `Hantar makanan dan barang di ${kota.nama}. ${kota.ket}.`; $('#bdSenarai').replaceChildren(...Object.values(KOTA).sort((a, b) => bm.includes(b) - bm.includes(a)).map(k => { const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; n.textContent = k.nama; t.textContent = k.ket; e.textContent = k === kota ? 'Kau di sini' : 'Pergi'; b.setAttribute('aria-pressed', k === kota); b.append(n, t, e); if (bm.includes(k)) n.append(cap()); b.onclick = () => { if (k === kota) return tutupT($('#bandar')); e.textContent = 'Memuatkan…'; ramai.tukarBandar(); pindah(k.id); }; return b; })); }
 addEventListener('pagehide', simpanKerja); addEventListener('akurider:simpanan', () => { if (!s.main && !$('#pilih').hidden) binaMenu(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { simpanKerja(); if (s.main && $('#kad').hidden) jeda(); } });

@@ -1,4 +1,4 @@
-"""Bakar data Overture Maps (ODbL) menjadi peta permainan. BANDAR=kl (Bukit Bintang - KLCC) atau jb, ipoh, alor (pusat bandar masing-masing)."""
+"""Bakar data Overture Maps (ODbL) menjadi peta permainan. BANDAR=kl (Bukit Bintang - KLCC) atau jb, ipoh, alor, kb, kt (pusat bandar masing-masing)."""
 import json, math, collections, hashlib, sys, os
 import numpy as np, shapely, mapbox_earcut as earcut
 import pyarrow.parquet as pq
@@ -22,6 +22,7 @@ AREA=box(-760,-1010,700,1010)
 # ---------- bangunan
 B=[]; braw=R('building'); parts=R('building_part'); byb=collections.defaultdict(list)
 for q in parts: byb[q.get('building_id')].append(q)
+braw=[r for r in braw if not any(geo(r).distance(Point(p))<3 for p in C.get('buangB',()))]
 twins=None; canopy=[]
 def height(r,g,cl):
     if TG.get(name(r)) and not r.get('has'): return TG[name(r)]
@@ -113,6 +114,16 @@ if C.get('rendah'): # jambatan sungai kekal rata; hanya jejambat yang merentas j
         elif e['cuts']: ubah.append((e,e['lv'],[q for q in e['cuts'] if merentas(e,substring(e['g'],q[0],q[1],normalized=True))]))
     for e,l,c in ubah: rata+=e['lv']!=l or e['cuts']!=c; e['lv']=l; e['cuts']=c
     print('jambatan rata',rata,'jejambat',sum(e['lv']>0 or bool(e['cuts']) for e in raw))
+if C.get('sambung'):
+    Y=C['sambung']; SP={}
+    for k,(x,z,n) in Y['simpul'].items():
+        p=Point(x,z); e=min((e for e in raw if e['n']==n and e['ow'] and e['g'].length>40),key=lambda e:e['g'].distance(p)); assert e['g'].distance(p)<12,(k,e['g'].distance(p)); d=e['g'].project(p); raw.remove(e)
+        raw+= [dict(e,b=k,g=substring(e['g'],0,d),lv=0,cuts=[]),dict(e,a=k,g=substring(e['g'],d,e['g'].length),lv=0,cuts=[])]; SP[k]=e['g'].interpolate(d)
+    for x,z,k in Y['buang']: raw.remove(min((e for e in raw if k in(e['a'],e['b'])),key=lambda e:e['g'].interpolate(.5,normalized=True).distance(Point(x,z))))
+    hj={}
+    for e in raw: hj[e['a']]=e['g'].coords[0]; hj[e['b']]=e['g'].coords[-1]
+    cr=lambda q:q if isinstance(q,str) else min(hj,key=lambda k:math.dist(hj[k],q))
+    for a,P0,b in Y['tambah']: a,b=cr(a),cr(b); raw.append(dict(a=a,b=b,g=LineString([hj[a],*P0,hj[b]]),c='unclassified',n='',ow=1,lv=0,link=False,cuts=[]))
 # buang jalan yang terputus daripada rangkaian utama
 par={}
 def find(x):
@@ -223,7 +234,7 @@ land=AREA.buffer(60,join_style='mitre').difference(road)
 laut=Polygon(); luarL=luarT=None
 SUNGAI=bool(C.get('rendah'))
 if JB or SUNGAI: # Selat Johor atau sungai: lubang pada tanah, dengan tembok tepi air
-    oc=unary_union([shapely.make_valid(P(shapely.from_wkb(r['geometry']).intersection(box(LON-.05,LAT-.05,LON+.05,LAT+.05)))) for r in R('water') if (r['subtype']=='ocean' if JB else r['subtype']=='river' and 'Polygon' in shapely.from_wkb(r['geometry']).geom_type)])
+    oc=unary_union([shapely.make_valid(P(shapely.from_wkb(r['geometry']).intersection(box(LON-.05,LAT-.05,LON+.05,LAT+.05)))) for r in R('water') if (r['subtype']=='ocean' if JB else (r['subtype']=='river' or C.get('laut') and r['subtype']=='ocean') and 'Polygon' in shapely.from_wkb(r['geometry']).geom_type)])
     frm=AREA.buffer(58,join_style='mitre'); laut=oc.intersection(AREA.buffer(60,join_style='mitre')).difference(road.buffer(3.4)).difference(allb.buffer(2.5)).buffer(-3).buffer(3).simplify(.4)
     laut=unary_union([p for p in polys(laut) if p.area>900]); land=land.difference(laut)
     bx=box(-4500,-4500,4500,4500).difference(frm); luarL=oc.intersection(bx).simplify(2.5); luarT=bx.difference(luarL)

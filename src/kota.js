@@ -1,4 +1,5 @@
 // Bandar yang ada dalam permainan. Hanya peta bandar yang dipilih dimuat turun.
+// baru: true = tanda NEW! berkelip di menu dan senarai. Letak pada bandar terbaru, buang daripada yang lama.
 export const KOTA = {
   kl: {
     id: 'kl', nama: 'Kuala Lumpur', pendek: 'KL', ket: 'Bukit Bintang ke KLCC', data: 'data/', papan: 'textures/jalan.webp', kedai: 'textures/kedai.webp', utama: 'Jalan Bukit Bintang', mula: [70, 700], pentas: ['Jalan Alor', .45], tanglung: /^(Jalan Alor|Changkat Bukit Bintang)$/, rel: 9.2, malam: /Bukit Bintang|Imbi/, subuh: null, iklan: ['JOM KUALA LUMPUR', 'Bukit Bintang tak pernah tidur'],
@@ -30,10 +31,29 @@ export const KOTA = {
     bukit: [[-2300, -3300, 420, 210]],
     ibadat: [['masjid', 'Masjid Zahir', -321, 82], ['masjid', 'Masjid Nagore', -353, 427], ['masjid', 'Masjid Alor Merah', -246, -577], ['masjid', 'Masjid Al Aqla', -371, 4], ['surau', 'Surau IPD Kota Setar', 381, 141]],
   },
+  kb: {
+    id: 'kb', baru: true, nama: 'Kota Bharu', pendek: 'KB', ket: 'Pasar Siti Khadijah, Masjid Muhammadi dan KB Mall', data: 'data/kb/', papan: 'textures/jalan_kb.webp', kedai: 'textures/kedai_kb.webp', utama: 'Jalan Temenggong', mula: [-42, -339], pentas: ['Jalan Temenggong', .5], tanglung: /^tiada$/, air: 0x5e5638, dek: true, lampuKlasik: ['Jalan Tengku Besar', 'Jalan Sultanah Zainab', 'Jalan Istana'],
+    khas: [{ jenis: 'jam', x: -512, z: -559, a: .1 }, { jenis: 'melayu', x: -294, z: -544, a: -.145, w: 8, t: 'PINTU GERBANG SULTAN ISMAIL PETRA' }],
+    gerai: { had: 430, pasar: [['Jalan Buluh Kubu', 40], ['Jalan Padang Garong', 40], ['Jalan Kebun Sultan', 45], ['Jalan Pintu Pong', 30], ['Jalan Temenggong', 30], ['Jalan Hilir Pasar', 25], ['Jalan Post Office Lama', 25], ['Jalan Tok Hakim', 20]] }, malam: /Kebun Sultan|Padang Garong|Temenggong|Buluh Kubu/, subuh: null, iklan: ['JOM KOTA BHARU', 'Jumpa di Pasar Siti Khadijah'],
+    kotor: { 'Jalan Sultan Ibrahim': 1, 'Jalan Sultanah Zainab': .9, 'Jalan Tok Guru': .9, 'Jalan Hospital': .9, 'Jalan Padang Garong': .8, 'Jalan Mahmood': .8, 'Jalan Pintu Pong': .8, 'Jalan Temenggong': .8, 'Jalan Kebun Sultan': .7, 'Jalan Bayam': .7 },
+    ibadat: [['masjid', 'Masjid Muhammadi', -291, -645], ['masjid', "Masjid Al-Baro'ah", 36, -349], ['masjid', 'Masjid Ibrahimi', 56, -162], ['masjid', 'Masjid Pakistan', -419, 200], ['surau', 'Surau Dewan Zulkifli Muhamad', -177, -63], ['surau', 'Surau Stadium', 513, 423], ['masjid', 'Masjid Assyuhada', 563, 597]],
+  },
+  kt: {
+    id: 'kt', baru: true, nama: 'Kuala Terengganu', pendek: 'KT', ket: 'Pasar Payang, Kampung Cina dan jambatan angkat', data: 'data/kt/', papan: 'textures/jalan_kt.webp', kedai: 'textures/kedai_kt.webp', utama: 'Jalan Sultan Ismail', mula: [-329, -309], pentas: ['Jalan Kampung Cina', .5], tanglung: /^Jalan Kampung Cina$/, air: 0x2c5a5e, dek: true, lampuKlasik: ['Jalan Kampung Cina', 'Jalan Masjid Abidin'],
+    khas: [{ jenis: 'cina', x: -436, z: -206.7, a: 1.374, w: 5.2, t: 'KAMPUNG CINA' }, { jenis: 'angkat', x: 669, z: -745, a: .02, w: 27 }, { jenis: 'api', x: -224, z: -338, y: 13 }],
+    gerai: { had: 380, pasar: [['Jalan Kampung Cina', 45], ['Jalan Banggol', 40], ['Jalan Tok Lam', 40], ['Jalan Masjid Abidin', 25], ['Jalan Air Jernih', 25], ['Jalan Sultan Ismail', 30]] }, malam: /Kampung Cina|Sultan Ismail|Banggol|Jambatan Angkat/, subuh: null, iklan: ['JOM TERENGGANU', 'Jumpa di Pasar Payang'],
+    kotor: { 'Jalan Sultan Ismail': 1, 'Jalan Sultan Omar': .9, 'Jalan Sultan Sulaiman': .8, 'Jalan Banggol': .8, 'Jalan Tok Lam': .8, 'Jalan Balik Bukit': .7, 'Jalan Air Jernih': .7, 'Jalan Batas Baru': .7, 'Jambatan Angkat': .6 },
+    bukit: [[-224, -338, 44, 20]],
+    ibadat: [['masjid', 'Masjid Abidin', -103, -120], ['masjid', 'Masjid Al-Furqan', -78, 245], ['surau', 'Surau Syed Saqaf', -72, 306], ['surau', 'Surau Tok Lam', -44, 28], ['surau', 'Surau Taman Desa Putra', -386, 32], ['surau', 'Surau Al Hidayah', 182, 701], ['surau', 'Surau Haji Mohd Kerinci', 180, -432], ['surau', 'Surau Stesen Bas Tanjung', 173, -294]],
+  },
 };
 const KUNCI = 'akurider_bandar', sah = k => Object.hasOwn(KOTA, k || '') ? k : null; let simpan = null;
 const pautan = sah(new URLSearchParams(location.search).get('bandar')); try { if (pautan) localStorage.setItem(KUNCI, pautan); simpan = sah(localStorage.getItem(KUNCI)); } catch { }
 export const kota = KOTA[pautan || simpan || 'kl'];
+/** bandar baru yang belum dilihat dalam senarai / belum dimasuki pemain ini */
+const baca = k => { try { return (localStorage.getItem(k) || '').split(','); } catch { return []; } }, tulis = (k, l) => { try { localStorage.setItem(k, [...new Set([...baca(k), ...l])].filter(Boolean).join(',')); } catch { } };
+const baru = k => Object.values(KOTA).filter(c => c.baru && c !== kota && !baca(k).includes(c.id));
+export const belumLihat = () => baru('akurider_bandar_lihat'), belumMasuk = () => baru('akurider_bandar_masuk'), dahLihat = () => tulis('akurider_bandar_lihat', Object.keys(KOTA)); tulis('akurider_bandar_masuk', [kota.id]);
 /** tukar bandar: simpan pilihan dan muat semula dengan peta baru; kod = bilik kawan untuk dimasuki */
 export function pindah(id, kod) { if (!sah(id)) return; try { localStorage.setItem(KUNCI, id); } catch { } const u = new URL('./', location.href); u.searchParams.set('bandar', id); if (kod) u.searchParams.set('bilik', kod); location.replace(u); }
 if (pautan) { const u = new URL(location.href); u.searchParams.delete('bandar'); history.replaceState(null, '', u); }

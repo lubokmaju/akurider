@@ -1,6 +1,6 @@
 # Aku Rider
 
-Permainan 3D rider penghantaran di empat bandar sebenar: Kuala Lumpur (Bukit Bintang ke KLCC), Johor Bahru (JB Sentral, City Square, CIQ dan Tambak), Ipoh (Stesen Keretapi, Pekan Lama dan Pekan Baru) dan Alor Setar (Masjid Zahir, Menara Alor Setar dan Pekan Rabu).
+Permainan 3D rider penghantaran di enam bandar sebenar: Kuala Lumpur (Bukit Bintang ke KLCC), Johor Bahru (JB Sentral, City Square, CIQ dan Tambak), Ipoh (Stesen Keretapi, Pekan Lama dan Pekan Baru), Alor Setar (Masjid Zahir, Menara Alor Setar dan Pekan Rabu), Kota Bharu (Pasar Besar Siti Khadijah, Masjid Muhammadi, KB Mall) dan Kuala Terengganu (Pasar Payang, Kampung Cina, jambatan angkat).
 
 **Main terus:** https://lubokmaju.github.io/akurider/
 
@@ -36,6 +36,7 @@ Permainan 3D rider penghantaran di empat bandar sebenar: Kuala Lumpur (Bukit Bin
 - `src/mercu_jb.js` mercu tanda Johor Bahru. City Square, gerbang dan kedai warisan Tan Hiok Nee, serta hotel di Meldrum dibina ikut gambar jalan. Data peta JB tiada tinggi bangunan, jadi tinggi dianggar daripada bilangan tingkat, jenis dan luas bangunan (`tools/bandar_cfg.py`)
 - Bina semula peta: `BANDAR=jb python tools/bake_map.py`, kemudian `tools/bina_laman.py` dan `tools/bina_tekstur.py` dengan `BANDAR` yang sama. `tools/ambil_peta.py` memuat turun data mentah kawasan baru
 - `src/mercu_utara.js` mercu tanda Ipoh dan Alor Setar, dibina ikut gambar. Tinggi kebanyakan bangunan ialah anggaran. Bukit batu kapur dan papan IPOH di kaki langit ialah pemandangan sahaja, kedudukannya anggaran
+- `src/mercu_timur.js` mercu tanda Kota Bharu dan Kuala Terengganu. Tapak ikut data peta, tetapi tinggi, warna dan butiran muka ialah tafsiran sendiri (belum ada gambar rujukan). Jambatan angkat diberi pusingan U di hujung utara kerana seberang sungai di luar kawasan main
 - Data peta kadang menyatukan sebaris rumah kedai; `tools/bake_map.py` memecahkannya semula kepada lot kira-kira 6 m di jalan warisan
 - Data laluan kereta api ringan di JB ialah laluan RTS
 
