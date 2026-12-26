@@ -2,3 +2,4 @@ node_modules/
 __pycache__/
 /textures/**/*.png
 /data/cahaya.png
+/data/jb/cahaya.png

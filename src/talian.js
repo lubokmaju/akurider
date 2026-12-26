@@ -1,5 +1,6 @@
 // Talian antara pemain. Pelayan cuma temukan pemain (bilik, nama, isyarat sambungan); gerakan dihantar terus telefon ke telefon.
 // Kalau nanti tukar ke pelayan permainan sendiri, ganti fail ini sahaja: masuk, keluar, siar, gerak dan panggilan `d` kekal.
+import { kota } from './kota.js';
 import { SB, KUNCI, panggil } from './kira.js';
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], CUBA = 3, HAD = 7;
 export class Talian {
@@ -7,8 +8,8 @@ export class Talian {
   constructor(d) { this.d = d; this.kawan = new Map(); this.sid = this.bilik = this.kod = null; this.tok = 0; }
   get hidup() { return !!this.sid; }
   async masuk(cara, kod) {
-    this.keluar(true); this.genap = 0; this.tidur = false; const tok = ++this.tok, r = await panggil('bilik_masuk', { p_cara: cara, p_kod: kod || null });
-    if (tok !== this.tok) { if (r.isi?.sid) panggil('bilik_keluar', { p_sid: r.isi.sid }); return 'batal'; } if (!r.ok || !r.isi) return 'internet'; if (r.isi.ralat) return r.isi.ralat;
+    this.keluar(true); this.genap = 0; this.tidur = false; const tok = ++this.tok, r = await panggil('bilik_masuk', { p_cara: cara, p_kod: kod || null, p_bandar: kota.id });
+    if (tok !== this.tok) { if (r.isi?.sid) panggil('bilik_keluar', { p_sid: r.isi.sid }); return 'batal'; } if (!r.ok || !r.isi) return 'internet'; if (r.isi.ralat) { this.bandarLain = r.isi.bandar; return r.isi.ralat; }
     this.cara = cara === 'baru' ? 'kod' : cara; this.sid = r.isi.sid; this.bilik = r.isi.bilik; this.kod = r.isi.kod; this.senarai(r.isi.ahli); this.buka(tok); this.jam = [setInterval(() => this.denyut(), 40000), setInterval(() => this.semak(), 4000)]; return '';
   }
   keluar(tukar) {

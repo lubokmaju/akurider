@@ -3,7 +3,9 @@ import os,math,random,json,sys
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy import ndimage as ndi
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=R+'/textures/'; rng=np.random.default_rng(3); rd=random.Random(3)
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,R+'/tools')
+from bandar_cfg import KOD,C
+T=R+'/textures/'; rng=np.random.default_rng(3); rd=random.Random(3)
 F='/usr/share/fonts/truetype/dejavu/'; f=lambda n,s:ImageFont.truetype(F+n+'.ttf',s)
 def fbm(n,o,b=4,s=1):
     a=np.zeros((n,n)); amp=1
@@ -53,21 +55,23 @@ def fit(d,t,w,h,n='DejaVuSans-Bold'):
 def kedai():
     N='''Restoran Seri Bukit|Kopitiam Ah Weng|Nasi Kandar Kampung|Mamak Corner 24 Jam|Satay Station|Char Kuey Teow Uncle Lim|Dim Sum Garden|Warung Mak Teh|Nasi Lemak Wangi|Roti Canai Kencang|Teh Tarik Bang Man|Ayam Goreng Rangup|Burger Bakar Tepi Jalan|Laksa Nyonya|Claypot House|Ikan Bakar Pak Din|Kari Kepala Ikan|Tomyam Seri Thai|Durian Corner|Cendol Pulut|Kedai Runcit Maju Jaya|Farmasi Sihat|Klinik Dr. Aminah|Kedai Emas Seri|Kedai Telefon KL|Gajet Hub|Butik Melur|Kain & Batik|Salon Rambut Ayu|Kedai Gunting Rambut|Urut Kaki|Hotel Bajet Bintang|Hotel Seri Alor|Backpackers KL|Kedai Buku Ilmu|Percetakan Pantas|Dobi Layan Diri|Pajak Gadai|Pengurup Wang|Travel & Tours|Tukang Jahit Ali|Optik Terang|Kedai Kasut Murah|Alat Ganti Motor|Bengkel Motor Ah Seng|Tayar & Bateri|Hardware Kim Huat|Kedai Bunga|Restoran Tandoor|Seafood Village|Mee Tarik|Kafe Hujan|Kopi Pekat|Bakeri Mentega|Boba Time|Ais Krim Potong|Pasar Mini 24|Kedai Cenderamata|Karaoke Merdu|Spa Melati|Tattoo Studio|Bar & Grill|Sushi Kecil|BBQ Korea'''.split('|')
     P=[((190,24,28),(255,236,120)),((12,92,54),(255,255,255)),((250,200,20),(170,20,20)),((20,50,130),(255,255,255)),((245,240,228),(180,30,30)),((235,110,20),(255,255,255)),((24,24,28),(255,205,90)),((120,20,70),(255,220,235)),((245,245,245),(20,80,150)),((16,120,130),(255,250,220))]
+    if KOD=='jb': tukar={'Kedai Telefon KL':'Kedai Telefon JB','Hotel Bajet Bintang':'Hotel Bajet Meldrum','Hotel Seri Alor':'Hotel Seri Tebrau','Backpackers KL':'Backpackers JB','Restoran Seri Bukit':'Laksa Johor Mak Jah','Kedai Buku Ilmu':'Mee Bandung Muar','Bakeri Mentega':'Bakeri Dapur Kayu','Kopi Pekat':'Kopitiam Hiap Seng'}; N=[tukar.get(n,n) for n in N]
     im=Image.new('RGB',(2048,2048)); d=ImageDraw.Draw(im)
     for i,n in enumerate(N):
         x,y=(i%4)*512,(i//4)*128; b,c=P[rd.randrange(len(P))]; d.rectangle([x,y,x+511,y+127],fill=b); d.rectangle([x+5,y+5,x+506,y+122],outline=tuple(int(v*.8) for v in c),width=3)
         fo=fit(d,n,440,62,'DejaVuSans-Bold' if i%3 else 'DejaVuSerif-Bold'); d.text((x+256,y+54),n,font=fo,fill=c,anchor='mm'); d.text((x+256,y+102),rd.choice(['Buka 10 pagi – 10 malam','Sejak %d'%rd.randrange(1957,2019),'Buka setiap hari','Halal · Bersih · Sedap' if i<20 else 'Tingkat Bawah']),font=f('DejaVuSans',22),fill=tuple(int((a+q)/2) if 0 else q for a,q in zip(b,c)),anchor='mm')
-    im.save(T+'kedai.webp',quality=86)
+    im.save(T+('kedai_jb' if KOD=='jb' else 'kedai')+'.webp',quality=86)
+    if KOD=='jb': return
     V='HOTEL SPA KOPI BAR MAKAN 24JAM KARAOKE SATAY DIMSUM SEAFOOD KLINIK FARMASI BUTIK DOBI KAFE EMAS'.split(); im=Image.new('RGB',(1024,1024)); d=ImageDraw.Draw(im)
     for i,t in enumerate(V):
         x,y=(i%8)*128,(i//8)*512; b,c=P[(i*7+2)%len(P)]; d.rectangle([x,y,x+127,y+511],fill=b); d.rectangle([x+6,y+6,x+121,y+505],outline=c,width=4); k=min(84,470//len(t))
         for j,ch in enumerate(t): d.text((x+64,y+256+(j-(len(t)-1)/2)*k),ch,font=f('DejaVuSans-Bold',int(k*.9)),fill=c,anchor='mm')
     im.save(T+'neon.webp',quality=86)
 def jalan():
-    J=json.load(open(R+'/data/jalan.json')); N=sorted({e['n'] for e in J['ruas'] if e['n'].split(' ')[0] in('Jalan','Lorong','Changkat','Persiaran','Tengkat','Medan')})[:80]; im=Image.new('RGB',(2048,1024)); d=ImageDraw.Draw(im)
+    J=json.load(open(R+'/'+C['data']+'jalan.json')); N=sorted({e['n'] for e in J['ruas'] if e['n'].split(' ')[0] in('Jalan','Lorong','Changkat','Persiaran','Tengkat','Medan','Tambak','Laluan')})[:80]; im=Image.new('RGB',(2048,1024)); d=ImageDraw.Draw(im)
     for i,n in enumerate(N):
         x,y=(i%5)*409,(i//5)*64; d.rectangle([x,y,x+408,y+63],fill=(8,84,52)); d.rounded_rectangle([x+4,y+4,x+404,y+59],8,outline=(245,245,245),width=3); d.text((x+204,y+32),n.upper(),font=fit(d,n.upper(),370,34),fill=(250,250,250),anchor='mm')
-    im.save(T+'jalan.webp',quality=90); json.dump(N,open(R+'/data/papan.json','w'),ensure_ascii=False)
+    im.save(R+'/'+C['papan']+'.webp',quality=90); json.dump(N,open(R+'/'+C['data']+'papan.json','w'),ensure_ascii=False)
 def kecil():
     im=Image.new('RGB',(512,256),(14,15,18)); d=ImageDraw.Draw(im)   # meter
     d.ellipse([140,8,372,240],fill=(24,25,28),outline=(120,120,125),width=4); 

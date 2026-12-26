@@ -1,4 +1,4 @@
-"""Bakar data Overture Maps (ODbL) menjadi peta permainan untuk koridor Bukit Bintang - KLCC."""
+"""Bakar data Overture Maps (ODbL) menjadi peta permainan. BANDAR=kl (Bukit Bintang - KLCC) atau BANDAR=jb (pusat bandar Johor Bahru)."""
 import json, math, collections, hashlib, sys, os
 import numpy as np, shapely, mapbox_earcut as earcut
 import pyarrow.parquet as pq
@@ -7,8 +7,10 @@ from shapely.ops import unary_union, linemerge, substring
 from shapely.strtree import STRtree
 from PIL import Image
 from scipy import ndimage as ndi
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S=ROOT+'/source/'; O=ROOT+'/data/'
-LON,LAT=101.7112,3.1520; KX=111320*math.cos(math.radians(LAT)); KZ=-110574
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,ROOT+'/tools')
+from bandar_cfg import KOD,C
+JB=KOD=='jb'; S=ROOT+'/'+C['src']; O=ROOT+'/'+C['data']; TG=C.get('tinggi',{})
+LON,LAT=C['pusat']; KX=111320*math.cos(math.radians(LAT)); KZ=-110574
 R=lambda n:pq.read_table(S+n+'.parquet').to_pylist()
 P=lambda g:shapely.transform(g,lambda a:(a-[LON,LAT])*[KX,KZ])
 geo=lambda r:P(shapely.from_wkb(r['geometry']))
@@ -22,6 +24,9 @@ B=[]; braw=R('building'); parts=R('building_part'); byb=collections.defaultdict(
 for q in parts: byb[q.get('building_id')].append(q)
 twins=None; canopy=[]
 def height(r,g,cl):
+    if TG.get(name(r)) and not r.get('has'): return TG[name(r)]
+    for x,z,t in C.get('titik',[]):
+        if g.contains(Point(x,z)): return t
     if r.get('height'): return float(r['height'])
     if r.get('num_floors'): return r['num_floors']*3.6+1.2
     a=g.area; h=rnd('h',r['id']); lim=5.2*math.sqrt(a)
@@ -77,6 +82,7 @@ for r in R('segment'):
     if c=='service' and sub in('parking_aisle','driveway','drive_through'): continue
     fl=[f for x in (r.get('road_flags') or []) for f in (x['values'] or [])]
     if 'is_tunnel' in fl and not r.get('level_rules') and c in('motorway','trunk'): continue
+    if JB and (name(r) in C['buang'] or any(x['value']<0 for x in r.get('level_rules') or [])): continue # terowong bawah CIQ tidak dibuat
     L=geo(r)
     if not L.intersects(AREA) or L.length<4: continue
     ow=0
@@ -95,7 +101,7 @@ for r in R('segment'):
         cuts=[]
         for v,(u,w) in lv:                                   # aras yang mula di tengah ruas
             if v>0: cuts.append((max(a,u),min(b,w),v))
-        raw.append(dict(a=i,b=j,g=s,c=c,n=name(r),ow=1 if ow else 0,lv=l,link=sub=='link',cuts=[((u-a)/(b-a),(w-a)/(b-a),v) for u,w,v in cuts if w-u>1e-5]))
+        raw.append(dict(a=i,b=j,g=s,c=c,n=C['nama'](name(r)) if JB else name(r),ow=1 if ow else 0,lv=l,link=sub=='link',cuts=[((u-a)/(b-a),(w-a)/(b-a),v) for u,w,v in cuts if w-u>1e-5]))
 raw=[e for e in raw if e['g'].intersects(AREA)]
 # buang jalan yang terputus daripada rangkaian utama
 par={}
@@ -204,6 +210,13 @@ allb=unary_union([b['p'] for b in B if b['m']<3]).buffer(0)
 road=road.difference(allb.buffer(.4)).intersection(AREA.buffer(60))
 road=unary_union([p for p in polys(road) if p.area>40])
 land=AREA.buffer(60,join_style='mitre').difference(road)
+laut=Polygon(); luarL=luarT=None
+if JB: # Selat Johor: lubang pada tanah, dengan tembok tepi laut
+    oc=unary_union([shapely.make_valid(P(shapely.from_wkb(r['geometry']).intersection(box(LON-.05,LAT-.05,LON+.05,LAT+.05)))) for r in R('water') if r['subtype']=='ocean'])
+    frm=AREA.buffer(58,join_style='mitre'); laut=oc.intersection(AREA.buffer(60,join_style='mitre')).difference(road.buffer(3.4)).difference(allb.buffer(2.5)).buffer(-3).buffer(3).simplify(.4)
+    laut=unary_union([p for p in polys(laut) if p.area>900]); land=land.difference(laut)
+    bx=box(-4500,-4500,4500,4500).difference(frm); luarL=oc.intersection(bx).simplify(2.5); luarT=bx.difference(luarL)
+    print('laut',int(laut.area),'luar',int(luarL.area))
 tiny=[p for p in polys(land) if p.area<14]; road=unary_union([road]+tiny); land=unary_union([p for p in polys(land) if p.area>=14])
 walk=land.intersection(road.buffer(3.4)).buffer(-.05).buffer(.05)
 water=unary_union([geo(r) for r in R('water') if r['subtype'] in('water','lake','pond','reservoir','river') or r.get('class') in('reflecting_pool','swimming_pool') if geo(r).geom_type.endswith('Polygon')]).intersection(land).difference(allb)
@@ -309,6 +322,11 @@ for k,e in enumerate(edges):
             s+=13 if not pal else 10
 print('pokok',len(trees),'lampu',len(lamps),'lintasan',len(zebra),'isyarat',len(sig),'bas',len(bus))
 rail=[]
+if JB: # dua landasan RTS bertingkat dari Bukit Chagar merentas selat
+    for r in R('segment'):
+        if r['subtype']=='rail' and 'Rapid Transit' in name(r) and geo(r).length>3000:
+            l=geo(r).intersection(box(-400,-700,2100,1500)); l=max(getattr(l,'geoms',[l]),key=lambda q:q.length); c=list(l.simplify(.15).coords); c=c if c[0][1]<c[-1][1] else c[::-1]; rail.append([[round(x,2),round(z,2)] for x,z in c])
+    rail=[[]]+rail
 for r in R('segment'):
     if r.get('class')=='monorail':
         g=geo(r).intersection(AREA.buffer(300))
@@ -318,6 +336,8 @@ for r in infra:
     if r.get('class') in('railway_station','subway_station') : 
         c=geo(r).centroid; stations.append([name(r),round(c.x,1),round(c.y,1)])
 FOOD={'restaurant':'makan','casual_eatery':'makan','cafe':'kafe','coffee_shop':'kafe','fast_food_restaurant':'makan','dessert_shop':'kafe','bakery':'kafe','food_and_beverage_store':'runcit','convenience_store':'runcit','grocery_store':'runcit','pharmacy':'farmasi','hotel':'hotel','corporate_or_business_office':'pejabat','apartment_building':'rumah','place_of_worship':'ibadat','mosque':'surau','muslim_place_of_worship':'surau','gas_station':'minyak','flowers_and_gifts_shop':'bunga','electronics_store':'barang','clothing_store':'barang'}
+if JB: FOOD.update({**dict.fromkeys(['food_and_drink','food_truck_stand','food_court','asian_restaurant','eatery','ice_cream_shop','juice_bar','tea_house'],'makan'),**dict.fromkeys(['bank','bank_or_credit_union','school','place_of_learning','college_university','hospital','clinic','doctors_office','dental_clinic','government_office','professional_service','real_estate_service','legal_service','insurance_agency','travel_service','travel_agent','financial_service','specialized_medical_facility','healthcare_location','internal_medicine','dentist','b2b_service','media_service','accountant_or_bookkeeper','courier_service','shipping_delivery_service','employment_agency'],'pejabat'),**dict.fromkeys(['attorney_or_law_firm','education','specialty_school','diagnostics_imaging_or_lab_service','community_and_government','event_or_party_service','building_or_construction_service'],'pejabat'),**dict.fromkeys(['lodging','private_lodging'],'hotel'),**dict.fromkeys(['non_alcoholic_beverage_venue'],'kafe'),**dict.fromkeys(['personal_or_beauty_service','wellness_service','shopping','hardware_home_and_garden_store','automotive_service','personal_care_and_beauty_store','flowers_and_gifts_store','pharmacy_and_drug_store','rental_service','vision_or_eye_care_clinic'],'barang'),**dict.fromkeys(['beauty_salon','hair_salon','personal_service','spa','jewelry_store','shopping_mall','specialty_store','fashion_and_apparel_store','department_store','hardware_store','mobile_phone_store','books_music_and_video_store','eyewear_store','shoe_store','home_goods_store','sporting_goods_store','furniture_store','computer_store','printing_service','tailor','gym','auto_body_shop','automotive_repair','vehicle_service','second_hand_store','pet_store'],'barang')})
+JR=15 if JB else 26
 poi=[]; cnt=collections.Counter(); used=collections.defaultdict(list)
 for r in sorted(R('place'),key=lambda r:r['id']):
     c=r.get('basic_category'); 
@@ -329,7 +349,7 @@ for r in sorted(R('place'),key=lambda r:r['id']):
     n=near_edge(p,45,1)
     if not n: continue
     dx,dz,q=dirat(n[1],p); s=1 if (p.x-q.x)*-dz+(p.y-q.y)*dx>0 else -1; o=edges[n[1]]['w']/2-.9; x,z=q.x-dz*s*o,q.y+dx*s*o
-    if any(math.hypot(x-a,z-b)<26 for a,b in used[k]): continue
+    if any(math.hypot(x-a,z-b)<JR for a,b in used[k]): continue
     used[k].append((x,z)); cnt[k]+=1; poi.append([k,round(x,1),round(z,1),n[1],s,edges[n[1]]['n']])
 print('poi',cnt)
 tw=[]
@@ -361,9 +381,20 @@ light+=np.clip(sp[...,None]*(np.array([1.,.80,.62])+hue*.13)*1.15,0,None)
 light[ndi.binary_erosion(solid,iterations=2)]=0
 light=np.clip(light,0,2)/2
 Image.fromarray(np.dstack([(np.sqrt(light)*255),(ao*255)]).astype(np.uint8),'RGBA').save(O+'cahaya.png')
+if JB: Image.open(O+'cahaya.png').save(O+'cahaya.webp',quality=88,exact=True)
 def dump(n,o): json.dump(o,open(O+n+'.json','w'),separators=(',',':'),ensure_ascii=False,default=lambda v:v.item()); print(n,os.path.getsize(O+n+'.json')//1024,'KB')
 dump('jalan',dict(nod=[[round(a,2),round(b,2)] for a,b in (npos[i] for i in range(len(npos)))],bersih=[round(clear[i],1) for i in range(len(npos))],ruas=edges))
-dump('tanah',dict(jalan=tri(road),kaki=tri(walk),turap=tri(pave),rumput=tri(grass),air=tri(water),bebendul=kerb))
+pantai=[]
+if JB:
+    fr=AREA.buffer(57,join_style='mitre')
+    for p in polys(laut):
+        for r in [p.exterior]+list(p.interiors):
+            l=LineString(r.coords).intersection(fr); l=shapely.line_merge(l) if l.geom_type.startswith('Multi') else l
+            for q in getattr(l,'geoms',[l]):
+                if q.geom_type=='LineString' and q.length>3:
+                    c=q.coords; mx,mz=(c[0][0]+c[1][0])/2,(c[0][1]+c[1][1])/2; dl=math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1]) or 1; kiri=Point(mx-(c[1][1]-c[0][1])/dl*.3,mz+(c[1][0]-c[0][0])/dl*.3); q=q if laut.contains(kiri) else q.reverse() # laut di kiri arah garis
+                    pantai.append(np.round(np.array(q.coords)*100).astype(int).ravel().tolist())
+dump('tanah',dict(**(dict(laut=tri(laut),luarLaut=tri(luarL),luarTanah=tri(luarT),pantai=pantai) if JB else {}),jalan=tri(road),kaki=tri(walk),turap=tri(pave),rumput=tri(grass),air=tri(water),bebendul=kerb))
 dump('bangunan',dict(b=[[b['h'],b['m'],b['k'],b['s'],b['n'],[[round(x*100) for x in c] for c in (list(b['p'].exterior.coords)[:-1] if b['p'].exterior.is_ccw else list(b['p'].exterior.coords)[::-1][:-1])]] for b in B],bumbung=[[[round(v*100) for v in c] for c in p.simplify(.4).exterior.coords][:-1] for p in canopy if p.area>14]))
 dump('perabot',dict(zebra=zebra,isyarat=sig,bas=bus,lampu=lamps,pokok=trees,rel=rail,stesen=stations,poi=poi,menara=tw,kawasan=[x0,z0,x1,z1]))
 sky=[]

@@ -1,6 +1,6 @@
 # Aku Rider
 
-Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bintang ke KLCC.
+Permainan 3D rider penghantaran di dua bandar sebenar: Kuala Lumpur (Bukit Bintang ke KLCC) dan pusat bandar Johor Bahru (JB Sentral, City Square, CIQ dan Tambak).
 
 **Main terus:** https://lubokmaju.github.io/akurider/
 
@@ -24,7 +24,14 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 - `tools/` skrip Python dan Blender yang menghasilkan peta, model dan tekstur
 - `source/` data peta mentah kawasan contoh
 
+## Bandar
+- `src/kota.js` senarai bandar: titik mula, jalan utama, jalan sesak, tempat solat, fail peta. Hanya peta bandar yang dipilih dimuat turun
+- `src/mercu_jb.js` mercu tanda Johor Bahru. Data peta JB tiada tinggi bangunan, jadi tinggi dianggar daripada bilangan tingkat, jenis dan luas bangunan (`tools/bandar_cfg.py`)
+- Bina semula peta: `BANDAR=jb python tools/bake_map.py`, kemudian `tools/bina_laman.py` dan `tools/bina_tekstur.py` dengan `BANDAR` yang sama. `tools/ambil_peta.py` memuat turun data mentah kawasan baru
+- Data laluan kereta api ringan di JB ialah laluan RTS
+
 ## Main bersama
+- Bilik ikut bandar: kawan yang beri kod dari bandar lain, game tawarkan untuk pindah
 - `src/talian.js` sambungan (Supabase temukan pemain, WebRTC bawa gerakan), `src/riderlain.js` rider lain dalam bandar, `src/ramai.js` skrin bilik dan sapaan
 - Satu bilik 8 rider. Rider lain tak berlanggar dengan kau. Trafik, cuaca dan jam dijana di peranti masing-masing
 - Tiada pelayan TURN, jadi sesetengah rangkaian telefon tak dapat bersambung antara satu sama lain

@@ -1,10 +1,12 @@
 """Isi kawasan lapang: petak letak kereta, barisan motor, laman rumput dan pokok. Hasil: data/laman.json
 parkir [x,z,sudut,bilangan petak sebaris,baris 1|2], motor [x,z,sudut,bilangan], rumput [x,z,sudut,panjang,lebar], pokok [x,z,jenis,skala]"""
-import json,math,os,random
+import json,math,os,random,sys
 import numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as ndi
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/data/'; q=2; W,H=1460*q,2020*q; rd=random.Random(12)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from bandar_cfg import KOD,C
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'+C['data']; q=2; W,H=1460*q,2020*q; rd=random.Random(12)
 baca=lambda n:json.load(open(R+n+'.json')); t,pr,bg,jl=baca('tanah'),baca('perabot'),baca('bangunan'),baca('jalan')
 px=lambda x,z:((x+760)*q,(z+1010)*q)
 def isi(d):
@@ -27,7 +29,7 @@ for x,z,*_ in pr['pokok']: buang(x,z,1.7)
 for x,z,*_ in pr['lampu']: buang(x,z,1.2)
 for n,x,z in pr['stesen']: buang(x,z,16)
 for x,z,r in pr['menara']: buang(x,z,40)
-for x,z in ((587,-618),(-434,-835),(-419,-486)): buang(x,z,34) # masjid dan surau: laluan pejalan kaki kekal lapang
+for x,z in ((587,-618),(-434,-835),(-419,-486)) if KOD=='kl' else ((-152,-348),(230,-85)): buang(x,z,34) # masjid dan surau: laluan pejalan kaki kekal lapang
 f=np.array(im)>0; f[:8]=f[-8:]=0; f[:,:8]=f[:,-8:]=0
 from scipy.spatial import cKDTree
 seg=np.array(seg); T=cKDTree(seg[:,:2]); d=ndi.distance_transform_edt(f)/q
@@ -44,7 +46,7 @@ P,Mt,G,K=[],[],[],[]; zz,xx=np.nonzero(d[::6,::6]>1.5); titik=[(x*6/q-760,z*6/q-
 def pusing(dmin):
     for k in susun:
         x,z=titik[k]; ci,ri=int((x+760)*q),int((z+1010)*q)
-        if f[ri,ci] and d[ri,ci]>=dmin: yield x,z,float(seg[ix[k]][2])+(math.pi/2 if rd.random()<.25 else 0),d[ri,ci],math.hypot(x-60,z+650)<290
+        if f[ri,ci] and d[ri,ci]>=dmin: yield x,z,float(seg[ix[k]][2])+(math.pi/2 if rd.random()<.25 else 0),d[ri,ci],KOD=='kl' and math.hypot(x-60,z+650)<290
 def laman(x,z,a,L,B):
     G.append([round(x,1),round(z,1),round(a,3),L,B]); ambil(x,z,a,L,B,2.8); n=max(1,round(L/8)); c,s=math.cos(a),math.sin(a); j=2 if rd.random()<.3 else 0 if B>=8 and rd.random()<.6 else 1
     for i in range(n): u=(i-(n-1)/2)*L/n+rd.uniform(-.5,.5); v=rd.uniform(-B*.18,B*.18); K.append([round(x+u*c-v*s,1),round(z+u*s+v*c,1),j,round(rd.uniform(.85,1.2),2)])
@@ -67,7 +69,7 @@ for L,B in((8,4.4),(5.5,3.2)): # peringkat 4: batas kecil, separuh saja supaya m
 # depan Lot 10 dan Pavilion ialah laluan pejalan kaki: tiada letak kereta atau laman di situ
 im=Image.new('L',(W,H)); D=ImageDraw.Draw(im)
 for b in bg['b']:
-    if b[4] in('Lot 10','Pavilion Kuala Lumpur'): D.polygon([px(x/100,z/100) for x,z in b[5]],fill=1)
+    if b[4] in(('Lot 10','Pavilion Kuala Lumpur') if KOD=='kl' else ('Johor Bahru City Square','Johor Bahru Sentral','Komtar JBCC')): D.polygon([px(x/100,z/100) for x,z in b[5]],fill=1)
 dm=ndi.distance_transform_edt(np.array(im)==0)/q
 def luar(p,L=0): return dm[int((p[1]+1010)*q),int((p[0]+760)*q)]>(18+L/2 if L else 14)
 P=[p for p in P if luar(p,p[3]*2.6)]; Mt=[p for p in Mt if luar(p,p[3]*.78)]; Kb=[g for g in G if not luar(g,g[3])]; G=[g for g in G if luar(g,g[3])]

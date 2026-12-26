@@ -1,4 +1,5 @@
 // Tetapan yang senang diubah: nama platform, warna, harga, had masa.
+import { kota } from './kota.js';
 export const PLATFORM = [
   { id: 'kejap', nama: 'Kejap', warna: '#12a150', gelap: '#0b5e31', ket: 'Makanan dan barang, laju siap laju sampai' },
   { id: 'tapau', nama: 'Tapau', warna: '#e2247c', gelap: '#8d124b', ket: 'Makanan panas dari gerai sampai pejabat' },
@@ -22,23 +23,16 @@ export const SASARAN = [50, 100, 200];
 export const BAYAR = { makanan: { asas: 6, km: 1.5 }, barang: { asas: 8, km: 1.8 }, laju: { asas: 10, km: 2 } };
 export const MASA_LAJU = 12;            // 1 minit sebenar = 12 minit dalam permainan
 export const KAMERA = [{ id: 'dekat', nama: 'Belakang dekat' }, { id: 'jauh', nama: 'Belakang jauh' }, { id: 'mata', nama: 'Mata rider' }, { id: 'depan', nama: 'Depan' }, { id: 'atas', nama: 'Atas' }, { id: 'bebas', nama: 'Pusing bebas' }];
-export const KOTOR = { 'Jalan Tun Razak': 1, 'Jalan Ampang': 1, 'Jalan Sultan Ismail': 1, 'Jalan Bukit Bintang': .9, 'Jalan Imbi': .8, 'Jalan Pudu': .7, 'Jalan Raja Chulan': .7, 'Jalan P. Ramlee': .6 };
 /** tahap sesak 0..1 ikut jam dan jalan */
 export function sesak(nama, jam, hujan = 0) {
-  const p = KOTOR[nama] ?? .25, b = (a, z, k) => jam > a && jam < z ? k * Math.min(1, (jam - a) * 1.6, (z - jam) * 1.6) : 0;
-  let s = Math.max(.12, b(7, 9.7, .85), b(11.9, 14.2, .55), b(16.4, 19.7, 1)); if (/Bukit Bintang|Imbi/.test(nama)) s = Math.max(s, b(19.5, 24, .8)); return Math.min(1, s * p + hujan * .22);
+  const p = kota.kotor[nama] ?? .25, b = (a, z, k) => jam > a && jam < z ? k * Math.min(1, (jam - a) * 1.6, (z - jam) * 1.6) : 0;
+  let s = Math.max(.12, b(7, 9.7, .85), b(11.9, 14.2, .55), b(16.4, 19.7, 1)); if (kota.malam.test(nama)) s = Math.max(s, b(19.5, 24, .8)); if (kota.subuh?.test(nama)) s = Math.max(s, b(4.8, 9.5, 1)); return Math.min(1, s * p + hujan * .22);
 }
 export const TAHAP = {
   rendah: { nama: 'Rendah', muka: 512, pokok: .55, pokokDekat: 70, pandang: 700, bayang: 1024, jarakBayang: 60, hujan: 1400, pantul: 0, bloom: 0, msaa: 0, dpr: 1, kereta: 26, orang: 14, jauh: 3400 },
   sederhana: { nama: 'Sederhana', muka: 512, pokok: .85, pokokDekat: 120, pandang: 1000, bayang: 2048, jarakBayang: 85, hujan: 3000, pantul: .35, bloom: 1, msaa: 0, dpr: 1.25, kereta: 44, orang: 26, jauh: 4500 },
   tinggi: { nama: 'Tinggi', kelam: 1, muka: 1024, pokok: 1, pokokDekat: 220, pandang: 1600, bayang: 4096, jarakBayang: 130, hujan: 6000, pantul: .6, bloom: 1, msaa: 4, dpr: 1.75, kereta: 70, orang: 44, jauh: 5600 },
 };
-/** tempat solat [jenis, nama, x, z] daripada data peta sebenar; yang jelas tersalah letak dalam data dibuang */
-export const IBADAT = [
-  ['masjid', 'Masjid As-Syakirin KLCC', 587, -618], ['surau', 'Surau Ar-Rahman', -434, -835], ['surau', 'Surau MaTiC', -419, -486], ['surau', 'Surau Shangri-La', -533, -199], ['surau', 'Surau Bangunan AmBank', -515, 188],
-  ['surau', 'Surau Menara Prestige', -143, -402], ['surau', 'Surau Menara Etiqa', 40, -186], ['surau', 'Surau Permata Sapura', 247, -121], ['surau', 'Surau ExxonMobil', 451, -240], ['surau', 'Surau Hotel Pullman', 363, 213],
-  ['surau', 'Surau MYTR', 663, 474], ['surau', 'Surau Bangladesh', -194, 398], ['surau', 'Surau Plaza Low Yat', -151, 874], ['surau', 'Surau Menara Public Bank', 23, -760], ['surau', 'Surau Al-Muhsinin KLCC', 16, -645],
-];
 /** makanan: kos RM, kenyang = tambah perut, minit = masa makan */
 export const JUADAH = [
   { id: 'burger', nama: 'Burger', kos: 7, kenyang: 45, minit: 12, warna: '#b3261e', kedai: ['Burger Bakar Abang Man', 'Burger Tepi Jalan'] },

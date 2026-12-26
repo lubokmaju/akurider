@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aku Rider</title>
-<meta name="claude:search" content="Aku Rider ialah permainan 3D tunggang motor sebagai rider penghantaran di Kuala Lumpur sebenar, dari Bukit Bintang ke KLCC. Pemain pilih platform, pakaian dan sasaran duit, ambil job makanan atau barang, ikut laluan, elak sesak, hujan, lubang dan kemalangan. Bandar terbuka seperti GTA, malam bercahaya dan jalan basah, enam sudut kamera, main di telefon atau komputer.">
+<meta name="claude:search" content="Aku Rider ialah permainan 3D tunggang motor sebagai rider penghantaran di Kuala Lumpur (Bukit Bintang ke KLCC) dan pusat bandar Johor Bahru yang sebenar. Pemain pilih platform, pakaian dan sasaran duit, ambil job makanan atau barang, ikut laluan, elak sesak, hujan, lubang dan kemalangan. Bandar terbuka seperti GTA, malam bercahaya dan jalan basah, enam sudut kamera, main di telefon atau komputer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0f12">
@@ -17,8 +17,8 @@
 <canvas id="layar"></canvas>
 <main id="menu">
   <h1>Aku<br> Rider</h1>
-  <p class="sub">Hantar makanan dan barang di Kuala Lumpur, dari Bukit Bintang ke KLCC.</p>
-  <div id="muatan" role="progressbar" aria-label="Memuatkan bandar"><i></i><span>Membuka peta KL</span></div>
+  <p class="sub">Hantar makanan dan barang di Kuala Lumpur atau Johor Bahru.</p>
+  <div id="muatan" role="progressbar" aria-label="Memuatkan bandar"><i></i><span>Membuka peta</span></div>
   <button type="button" id="jalur" hidden><b></b><span></span><em></em></button>
   <form id="pilih" hidden>
     <fieldset id="pMotor"><legend>Motor</legend><div class="motor"><button type="button" id="mKiri" aria-label="Motor sebelum"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div class="info" aria-live="polite"><b id="namaMotor"></b><span id="ketMotor"></span><div class="ukur"><span>Laju<i><u id="m_laju"></u></i></span><span>Pecut<i><u id="m_pecut"></u></i></span><span>Kawal<i><u id="m_kawal"></u></i></span></div></div><button type="button" id="mKanan" aria-label="Motor seterusnya"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div><div id="warnaMotor" role="group" aria-label="Warna motor"></div></fieldset>
@@ -31,6 +31,7 @@
     <fieldset class="hanyaJari"><legend>Cara kawal</legend><div class="deret" id="pKawal"></div></fieldset>
     <label class="suis"><input type="checkbox" id="solat"><i></i>Ingatkan waktu solat</label>
     </div>
+    <button type="button" id="bBandar"><span>Bandar</span><em></em></button>
     <button type="button" id="bRamai" hidden><span>Main bersama</span><em>Sendiri</em></button>
     <div class="aksi"><button type="submit" id="mula">Mula kerja</button><button type="button" id="sambung" hidden>Sambung</button></div>
   </form>
@@ -80,6 +81,11 @@
   <button type="button" id="stMasuk" disabled>Setuju dan masuk</button>
   <button type="button" id="stTarik" hidden>Tarik balik dan padam rekod saya</button>
   <div id="stMuat"><i></i><span></span></div>
+</div></section>
+<section id="bandar" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="bdTajuk"><div>
+  <h2 id="bdTajuk" tabindex="-1">Pilih bandar</h2><div id="bdSenarai"></div>
+  <p class="kecil">Duit dan sasaran kau ikut sekali. Peta bandar baru dimuat turun sekali sahaja.</p>
+  <button type="button" class="tutup">Tutup</button>
 </div></section>
 <section id="ramai" class="tetingkap" hidden role="dialog" aria-modal="true" aria-labelledby="rmTajuk"><div>
   <h2 id="rmTajuk" tabindex="-1">Main bersama</h2>
