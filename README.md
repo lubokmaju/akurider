@@ -27,6 +27,7 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 ## Kredit
 - Data peta © penyumbang [OpenStreetMap](https://www.openstreetmap.org/copyright), melalui [Overture Maps](https://overturemaps.org), lesen ODbL
 - [three.js](https://threejs.org) (MIT), fon Bowlby One dan Rubik (OFL)
+- Langit, permukaan jalan, kaki lima dan kesan dinding: imbasan sebenar daripada [Poly Haven](https://polyhaven.com) (CC0); daun: [ambientCG](https://ambientcg.com) (CC0). Diproses oleh `tools/bahan_imbasan.py`
 - Rider dan orang: [MakeHuman](http://www.makehumancommunity.org) base mesh, rig dan pemberat (CC0), baju dan peralatan dibina khas
 - Suara orang dan hon angin bas: [ElevenLabs](https://elevenlabs.io) (elevenlabs.io), pelan percuma: bukan untuk kegunaan komersial
 - Radio: siaran awam milik stesen masing-masing, dimainkan terus dari pelayan mereka

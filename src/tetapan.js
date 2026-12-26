@@ -27,7 +27,7 @@ export function sesak(nama, jam, hujan = 0) {
 export const TAHAP = {
   rendah: { nama: 'Rendah', muka: 512, pokok: .55, pokokDekat: 70, pandang: 700, bayang: 1024, jarakBayang: 60, hujan: 1400, pantul: 0, bloom: 0, msaa: 0, dpr: 1, kereta: 26, orang: 14, jauh: 3400 },
   sederhana: { nama: 'Sederhana', muka: 512, pokok: .85, pokokDekat: 120, pandang: 1000, bayang: 2048, jarakBayang: 85, hujan: 3000, pantul: .35, bloom: 1, msaa: 0, dpr: 1.25, kereta: 44, orang: 26, jauh: 4500 },
-  tinggi: { nama: 'Tinggi', muka: 1024, pokok: 1, pokokDekat: 220, pandang: 1600, bayang: 4096, jarakBayang: 130, hujan: 6000, pantul: .6, bloom: 1, msaa: 4, dpr: 1.75, kereta: 70, orang: 44, jauh: 5600 },
+  tinggi: { nama: 'Tinggi', kelam: 1, muka: 1024, pokok: 1, pokokDekat: 220, pandang: 1600, bayang: 4096, jarakBayang: 130, hujan: 6000, pantul: .6, bloom: 1, msaa: 4, dpr: 1.75, kereta: 70, orang: 44, jauh: 5600 },
 };
 /** tempat solat [jenis, nama, x, z] daripada data peta sebenar; yang jelas tersalah letak dalam data dibuang */
 export const IBADAT = [

@@ -4,7 +4,7 @@ export const K = {                      // uniform kongsi
   uMasa: { value: 0 }, uMalam: { value: 0 }, uBasah: { value: 0 }, uHujan: { value: 0 },
   uCahaya: { value: null }, uKawasan: { value: new THREE.Vector4(-760, -1010, 1460, 2020) },
   uKabus: { value: new THREE.Color(0xbfd0dc) }, uKabusTebal: { value: 0.0011 }, uSuria: { value: new THREE.Vector3(0, 1, 0) }, uWarnaSuria: { value: new THREE.Color(1, .9, .7) },
-  uPantul: { value: null }, uPantulAda: { value: 0 }, uSkrin: { value: new THREE.Vector2(1, 1) }, uBising: { value: null }, uKilat: { value: 0 },
+  uPantul: { value: null }, uPantulAda: { value: 0 }, uSkrin: { value: new THREE.Vector2(1, 1) }, uBising: { value: null }, uLembap: { value: null }, uAwan: { value: null }, uKilat: { value: 0 },
 };
 const VERT = `
 varying vec3 vW;
@@ -21,7 +21,7 @@ wpK=modelMatrix*wpK; vW=wpK.xyz;
 `;
 export const FRAG = `
 varying vec3 vW;
-uniform float uMasa,uMalam,uBasah,uHujan,uKabusTebal,uPantulAda,uKilat; uniform sampler2D uCahaya,uPantul,uBising; uniform vec4 uKawasan; uniform vec3 uKabus,uSuria,uWarnaSuria; uniform vec2 uSkrin;
+uniform float uMasa,uMalam,uBasah,uHujan,uKabusTebal,uPantulAda,uKilat; uniform sampler2D uCahaya,uPantul,uBising,uLembap; uniform vec4 uKawasan; uniform vec3 uKabus,uSuria,uWarnaSuria; uniform vec2 uSkrin;
 vec4 cahayaBandar(vec3 p){ vec2 q=(p.xz-uKawasan.xy)/uKawasan.zw; vec2 e=step(vec2(0.),q)*step(q,vec2(1.)); vec4 c=texture2D(uCahaya,q); c=mix(vec4(.12,.10,.07,1.),c,e.x*e.y); c.rgb*=c.rgb; return c; }
 vec3 kabuskan(vec3 c,vec3 p){ vec3 d=p-cameraPosition; float l=length(d); d/=l; float h=max(0.,(p.y+cameraPosition.y)*.5); float f=1.-exp(-l*uKabusTebal*exp(-h*.0042)); float s=pow(max(dot(d,uSuria),0.),8.); return mix(c,uKabus+uWarnaSuria*s*.22*(1.-uMalam),clamp(f,0.,1.)); }
 `;
@@ -38,7 +38,7 @@ export function tampal(m, o = {}) {
     f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.normal || ''));
     f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       vec4 kc=cahayaBandar(vW); float ktin=max(vW.y,0.);
-      vec3 kL=kc.rgb*uMalam*8.*exp(-ktin*.13); kL=kL/(1.+max(kL.r,max(kL.g,kL.b))*.85)+uMalam*vec3(.020,.022,.030); totalEmissiveRadiance+=diffuseColor.rgb*kL*${(o.lampu ?? 1).toFixed(2)};
+      vec3 kL=kc.rgb*uMalam*8.*exp(-ktin*.13); kL=kL/(1.+max(kL.r,max(kL.g,kL.b))*.85)+uMalam*vec3(.050,.048,.056); totalEmissiveRadiance+=diffuseColor.rgb*kL*${(o.lampu ?? 1).toFixed(2)};
       totalEmissiveRadiance+=diffuseColor.rgb*uKilat*.5;
       ${o.pancar || ''}`);
     f = f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
