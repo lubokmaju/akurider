@@ -38,7 +38,7 @@ export function tampal(m, o = {}) {
     f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.normal || ''));
     f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       vec4 kc=cahayaBandar(vW); float ktin=max(vW.y,0.);
-      totalEmissiveRadiance+=diffuseColor.rgb*kc.rgb*uMalam*4.4*exp(-ktin*.13)*${(o.lampu ?? 1).toFixed(2)};
+      vec3 kL=kc.rgb*uMalam*8.*exp(-ktin*.13); kL=kL/(1.+max(kL.r,max(kL.g,kL.b))*.85)+uMalam*vec3(.020,.022,.030); totalEmissiveRadiance+=diffuseColor.rgb*kL*${(o.lampu ?? 1).toFixed(2)};
       totalEmissiveRadiance+=diffuseColor.rgb*uKilat*.5;
       ${o.pancar || ''}`);
     f = f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
