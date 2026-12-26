@@ -2,5 +2,5 @@
 const timbun = [], latar = () => ['#menu', '#hud', '#kad'].map(q => document.querySelector(q));
 export function bukaT(el, fokus) { if (timbun.some(t => t.el === el)) return; const kunci = latar().filter(x => !x.inert); timbun.push({ el, asal: document.activeElement, kunci }); el.hidden = false; for (const x of kunci) x.inert = true; for (const t of timbun) t.el.inert = t.el !== el; (fokus || el.querySelector('h2')).focus({ preventScroll: true }); el.firstElementChild.scrollTop = 0; }
 export function tutupT(el) { const i = timbun.findIndex(t => t.el === el); if (i < 0) return; const [t] = timbun.splice(i, 1); el.hidden = true; el.inert = false; for (const x of t.kunci) x.inert = false; const a = timbun.at(-1); if (a) a.el.inert = false; t.asal?.focus?.({ preventScroll: true }); }
-addEventListener('keydown', e => { const a = timbun.at(-1); if (!a) return; e.stopImmediatePropagation(); if (e.key === 'Escape') tutupT(a.el); }, true);
-for (const el of document.querySelectorAll('.tetingkap')) { el.addEventListener('click', e => { if (e.target === el) tutupT(el); }); for (const b of el.querySelectorAll('.tutup')) b.onclick = () => tutupT(el); }
+addEventListener('keydown', e => { const a = timbun.at(-1); if (!a) return; e.stopImmediatePropagation(); if (e.key === 'Escape' && !a.el.dataset.wajib) tutupT(a.el); }, true);
+for (const el of document.querySelectorAll('.tetingkap')) { el.addEventListener('click', e => { if (e.target === el && !el.dataset.wajib) tutupT(el); }); for (const b of el.querySelectorAll('.tutup')) b.onclick = () => tutupT(el); }

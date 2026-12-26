@@ -1,9 +1,12 @@
 // Sambungan ke pelayan: kiraan pemain tanpa nama, persetujuan, dan rekod kutipan untuk carta.
 // Kunci di bawah kunci awam (publishable): hanya boleh panggil fungsi yang dibuka, tak boleh baca jadual.
-const ASAS = 'https://lvpaeoxxkgcohlwqoxjc.supabase.co/rest/v1/rpc/', KUNCI = 'sb_publishable_kLCEu-G26vzwOEtHV69yqw_gcbwPAIq', KEY = 'akurider_id';
+export const SB = 'https://lvpaeoxxkgcohlwqoxjc.supabase.co', KUNCI = 'sb_publishable_kLCEu-G26vzwOEtHV69yqw_gcbwPAIq';
+const ASAS = SB + '/rest/v1/rpc/', KEY = 'akurider_id';
 export const rasmi = location.hostname === 'lubokmaju.github.io' && !navigator.webdriver; // salinan ujian tak dikira
 export const ingat = { baca(k) { try { return localStorage.getItem(k); } catch { return null; } }, tulis(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } } };
-export const id = rasmi ? (() => { let i = ingat.baca(KEY); if (!/^[0-9a-f-]{36}$/.test(i || '')) i = ingat.tulis(KEY, i = crypto.randomUUID()) ? i : null; return i; })() : null;
+export let id = rasmi ? (() => { let i = ingat.baca(KEY); if (!/^[0-9a-f-]{36}$/.test(i || '')) i = ingat.tulis(KEY, i = crypto.randomUUID()) ? i : null; return i; })() : null;
+/** akaun: guna id pemain milik akaun itu */
+export const tukarId = i => { id = i; ingat.tulis(KEY, i); };
 export const alat = matchMedia('(pointer:coarse)').matches ? 'telefon' : 'komputer';
 /** panggil fungsi pelayan; pulangkan {ok, isi}. Tiada internet: ok palsu dan game tetap jalan */
 export async function panggil(nama, isi = {}, keepalive = false) {
