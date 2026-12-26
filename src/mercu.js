@@ -3,10 +3,16 @@ import * as THREE from 'three';
 import { piawai, K as CAHAYA } from './bahan.js';
 import { sisip } from './bandar.js';
 import { kota } from './kota.js';
-import { MERCU_JB, binaJB, gerbangJB } from './mercu_jb.js';
-export const MERCU = kota.id === 'jb' ? MERCU_JB : { 'Lot 10': 1, 'Pavilion Kuala Lumpur': 2 };
+import { MERCU_JB, binaJB, gerbangJB, rumahWarisan } from './mercu_jb.js';
+import { MERCU_IPOH, MERCU_ALOR, GAYA, binaUtara, depanJalan, hurufBesar, bukitKapur } from './mercu_utara.js';
+export const MERCU = { jb: MERCU_JB, ipoh: MERCU_IPOH, alor: MERCU_ALOR }[kota.id] || { 'Lot 10': 1, 'Pavilion Kuala Lumpur': 2 };
 const U4 = [[0, 0], [1, 0], [1, 1], [0, 1]], M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** keliling tapak ikut lilitan: titik dan arah luar pada sebarang jarak s */
+/** pecahkan jejaring besar kepada petak 200 m supaya yang di belakang kamera tak dilukis, dengan data padat */
+function petak(g) {
+  const P = new Map(); for (let k = 0; k < g.i.length; k += 3) { const a = g.i[k] * 3, id = Math.floor(g.p[a] / 200) * 1000 + Math.floor(g.p[a + 2] / 200); let q = P.get(id); if (!q) P.set(id, q = { n: 0, peta: new Map(), i: [] }); for (let j = 0; j < 3; j++) { const v = g.i[k + j]; let w = q.peta.get(v); if (w === undefined) q.peta.set(v, w = q.n++); q.i.push(w); } }
+  return [...P.values()].map(q => { const o = new THREE.BufferGeometry(), S = { position: [g.p, 3, Float32Array], normal: [g.n, 3, Int8Array, 127], uv: [g.u, 2, Float32Array], color: [g.c, 3, Uint8Array, 255], ...Object.fromEntries(Object.keys(g.x).map(k => [k, [g.x[k], g.s[k], Float32Array]])) }; for (const [k, [d, z, T, s]] of Object.entries(S)) { const zz = s ? 4 : z, r = new T(q.n * zz); for (const [v, w] of q.peta) for (let j = 0; j < z; j++) r[w * zz + j] = s ? Math.round(Math.max(-1, Math.min(1, d[v * z + j])) * s) : d[v * z + j]; if (k === 'color') for (let w = 0; w < q.n; w++) r[w * 4 + 3] = 255; o.setAttribute(k, new THREE.BufferAttribute(r, zz, !!s)); } o.setIndex(q.i); return o; });
+}
 class Keliling {
   constructor(P) {
     let sg = 0; P.forEach((p, k) => { const q = P[(k + 1) % P.length]; sg += p[0] * q[1] - q[0] * p[1]; }); this.P = P = sg > 0 ? P.slice().reverse() : P.slice(); this.e = []; let s = 0;
@@ -45,7 +51,7 @@ export function binaMercu(B, adegan, Bina) {
   const jalur = (K, s0, s1, y0, y1, c, x, o = 0) => { for (const e of K.e) for (const p of [-K.L, 0, K.L]) { const a = Math.max(s0 - p, e.s), b = Math.min(s1 - p, e.s + e.l); if (b - a < .02) continue; const f = (s, y) => { const u = (s - e.s) / e.l, nx = e.n0[0] + (e.n1[0] - e.n0[0]) * u, nz = e.n0[1] + (e.n1[1] - e.n0[1]) * u; return [[e.a[0] + e.t[0] * (s - e.s) + nx * o, y, e.a[1] + e.t[1] * (s - e.s) + nz * o], [nx, 0, nz], [s + p - s0, y - y0], c, x]; }, k = g.p.length / 3; g.v(...f(a, y0)); g.v(...f(b, y0)); g.v(...f(b, y1)); g.v(...f(a, y1)); g.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } };
   /** birai: jalur menonjol dengan muka atas dan bawah */
   const birai = (K, s0, s1, y0, y1, o, c, x = L0) => { jalur(K, s0, s1, y0, y1, c, x, o); for (const e of K.e) for (const p of [-K.L, 0, K.L]) { const a = Math.max(s0 - p, e.s), b = Math.min(s1 - p, e.s + e.l); if (b - a < .02) continue; const T = (s, d, y) => { const u = (s - e.s) / e.l, nx = e.n0[0] + (e.n1[0] - e.n0[0]) * u, nz = e.n0[1] + (e.n1[1] - e.n0[1]) * u; return [e.a[0] + e.t[0] * (s - e.s) + nx * d, y, e.a[1] + e.t[1] * (s - e.s) + nz * d]; }; g.quad(T(a, o, y1), T(b, o, y1), T(b, -.1, y1), T(a, -.1, y1), [0, 1, 0], U4, c, x); g.quad(T(a, -.1, y0), T(b, -.1, y0), T(b, o, y0), T(a, o, y0), [0, -1, 0], U4, c, x); } for (const s of [s0, s1]) tiang(K, s, y0, y1, .06, o, c, x); };
-  const tiang = (K, s, y0, y1, w, d, c, x = L0) => { const p = K.di(s); g.kotak(p.x + p.n[0] * d / 2, (y0 + y1) / 2, p.z + p.n[1] * d / 2, w, y1 - y0, d, p.a, c, x); };
+  const tiang = (K, s, y0, y1, w, d, c, x = L0) => { const p = K.di(s); g.kotak(p.x + p.n[0] * d / 2, (y0 + y1) / 2, p.z + p.n[1] * d / 2, w, y1 - y0, d, p.a, c, x, 1); };
   const sirip = (K, s0, s1, tiap, y0, y1, w, d, c) => { const n = Math.max(1, Math.round((s1 - s0) / tiap)); for (let k = 0; k <= n; k++) tiang(K, s0 + (s1 - s0) * k / n, y0, y1, w, d, c); };
   const bumbung = (K, y, c = [.46, .46, .45]) => { const P = K.P, o = g.p.length / 3, tri = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []); P.forEach(p => g.v([p[0], y, p[1]], [0, 1, 0], [0, 0], c, L0)); for (const [a, b, d] of tri) { const s = (P[b][0] - P[a][0]) * (P[d][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[d][0] - P[a][0]); s > 0 ? g.i.push(o + a, o + d, o + b) : g.i.push(o + a, o + b, o + d); } };
   const tanda = (x, y, z, a, w, h, tex, tebal = 5, malam = .55) => { const m = piawai({ map: tex, alphaTest: .45, roughness: .4 }, { kunci: 'hurufM' + malam, lampu: .3, pancar: `totalEmissiveRadiance+=diffuseColor.rgb*(.12+uMalam*${malam.toFixed(2)});` }), pg = new THREE.PlaneGeometry(w, h), im = sisip(adegan, tebal, pg, m, {}); for (let k = 0; k < tebal; k++) { im.setMatrixAt(k, M.compose(V(x + Math.sin(a) * k * .05, y, z + Math.cos(a) * k * .05), Q.setFromEuler(E.set(0, a, 0)), V(1, 1, 1))); im.setColorAt(k, new THREE.Color(k === tebal - 1 ? 0xffffff : 0x8a8f92)); } hiasan.push(im); };
@@ -58,8 +64,10 @@ export function binaMercu(B, adegan, Bina) {
   const led = (K, s0, s1, y0, y1, o) => { const q = { p: [], n: [], u: [], i: [] }, n = Math.max(2, Math.round((s1 - s0) / 1.2)); for (let k = 0; k <= n; k++) { const p = K.di(s0 + (s1 - s0) * k / n); for (const y of [y0, y1]) { q.p.push(p.x + p.n[0] * o, y, p.z + p.n[1] * o); q.n.push(p.n[0], 0, p.n[1]); q.u.push(k / n, y === y0 ? 0 : 1); } if (k) { const a = k * 2 - 2; q.i.push(a, a + 2, a + 3, a, a + 3, a + 1); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); G.setIndex(q.i); const m = new THREE.Mesh(G, mLed); adegan.add(m); hiasan.push(m); birai(K, s0 - .35, s1 + .35, y0 - .4, y0, o + .12, GELAP); birai(K, s0 - .35, s1 + .35, y1, y1 + .4, o + .12, GELAP); tiang(K, s0 - .2, y0, y1, .35, o + .1, GELAP); tiang(K, s1 + .2, y0, y1, .35, o + .1, GELAP); };
   const cari = (K, x, z) => { let bs = 0, bd = 1e9; for (let s = 0; s < K.L; s += .25) { const p = K.di(s), d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; bs = s; } } return bs; }, semak = [];
   if (kota.gerbang) gerbangJB(kota.gerbang, { B, g, X, tanda, THREE });
+  if (kota.huruf) hurufBesar(kota.huruf, { B, tanda, teks }); if (kota.bukit) bukitKapur(kota.bukit, kota.papanBukit, adegan, { THREE, Bina, piawai, tanda, teks });
   for (const { nama, h, P } of B.mercu) {
     const K = new Keliling(P); if (kota.id === 'jb') { binaJB(nama, h, K, { B, g, jalur, birai, tiang, sirip, bumbung, tanda, teks, led, cari, silau, X, L0, Keliling, PUTIH, KELABU, GELAP }); continue; }
+    if (GAYA[kota.id]) { const A = { B, g, jalur, birai, tiang, sirip, bumbung, tanda, teks, led, cari, silau, X, L0, Keliling }; if (nama.startsWith('Warisan') && nama !== 'Warisan Bergerbang') { rumahWarisan(nama, h, K, A, GAYA[kota.id], e => depanJalan(B, K, e)); if (P.length !== 4) bumbung(K, h + .1, GAYA[kota.id].atap); } else binaUtara(nama, h, K, A); continue; }
     if (nama === 'Lot 10') { // ---------- LOT 10: muka hijau, penjuru melengkung berkaca, taman di bumbung
       const H1 = [.055, .36, .13], H2 = [.10, .52, .19], H3 = [.035, .24, .09]; const utara = cari(K, 73, 556), arah = K.di(utara + 4).x < 72 ? 1 : -1, sel = (x, z) => (((cari(K, x, z) - utara) * arah) % K.L + K.L) % K.L, La = sel(60, 657), Lk = sel(42, 596), sb = d => utara + arah * d, jl = (d0, d1, ...r) => jalur(K, Math.min(sb(d0), sb(d1)), Math.max(sb(d0), sb(d1)), ...r), br = (d0, d1, ...r) => birai(K, Math.min(sb(d0), sb(d1)), Math.max(sb(d0), sb(d1)), ...r);
       jl(0, La, 0, 5.4, [.12, .13, .14], X(4, 5.2, 5.4)); br(-.2, La + .2, 5.4, 6.3, 2.1, PUTIH); br(-.2, La + .2, 5.62, 5.80, 2.13, H2); jl(0, La, 5.4, 6.6, KELABU, L0); // kaki lima berbumbung
@@ -94,7 +102,7 @@ export function binaMercu(B, adegan, Bina) {
       B.pancut = [197.7, 421.4]; // kolam bulat sebenar dalam data peta
     }
   }
-  const m = new THREE.Mesh(g.geo(), bahan()); m.castShadow = m.receiveShadow = true; adegan.add(m); hiasan.push(m);
+  const bm = bahan(); for (const q of GAYA[kota.id] ? petak(g) : [g.geo()]) { const m = new THREE.Mesh(q, bm); m.castShadow = m.receiveShadow = true; adegan.add(m); hiasan.push(m); }
   // limpahan cahaya kedai pada lantai waktu malam
   { const q = { p: [], u: [], i: [] }, tb = (K, s0, s1) => { const n = Math.max(1, Math.round((s1 - s0) / 3)); for (let k = 0; k <= n; k++) { const p = K.di(s0 + (s1 - s0) * k / n), o = q.p.length / 3; q.p.push(p.x, .2, p.z, p.x + p.n[0] * 11, .2, p.z + p.n[1] * 11); q.u.push(k / n, 0, k / n, 1); if (k) q.i.push(o - 2, o - 1, o + 1, o - 2, o + 1, o); } };
     for (const [K, s0, s1] of silau) tb(K, s0, s1); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); G.setIndex(q.i);

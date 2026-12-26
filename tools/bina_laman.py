@@ -29,7 +29,7 @@ for x,z,*_ in pr['pokok']: buang(x,z,1.7)
 for x,z,*_ in pr['lampu']: buang(x,z,1.2)
 for n,x,z in pr['stesen']: buang(x,z,16)
 for x,z,r in pr['menara']: buang(x,z,40)
-for x,z in ((587,-618),(-434,-835),(-419,-486)) if KOD=='kl' else ((-152,-348),(230,-85)): buang(x,z,34) # masjid dan surau: laluan pejalan kaki kekal lapang
+for x,z in ((587,-618),(-434,-835),(-419,-486)) if KOD=='kl' else C['lapang']: buang(x,z,34) # masjid dan surau: laluan pejalan kaki kekal lapang
 f=np.array(im)>0; f[:8]=f[-8:]=0; f[:,:8]=f[:,-8:]=0
 from scipy.spatial import cKDTree
 seg=np.array(seg); T=cKDTree(seg[:,:2]); d=ndi.distance_transform_edt(f)/q
@@ -69,7 +69,7 @@ for L,B in((8,4.4),(5.5,3.2)): # peringkat 4: batas kecil, separuh saja supaya m
 # depan Lot 10 dan Pavilion ialah laluan pejalan kaki: tiada letak kereta atau laman di situ
 im=Image.new('L',(W,H)); D=ImageDraw.Draw(im)
 for b in bg['b']:
-    if b[4] in(('Lot 10','Pavilion Kuala Lumpur') if KOD=='kl' else ('Johor Bahru City Square','Johor Bahru Sentral','Komtar JBCC')): D.polygon([px(x/100,z/100) for x,z in b[5]],fill=1)
+    if b[4] in(('Lot 10','Pavilion Kuala Lumpur') if KOD=='kl' else C['depan']): D.polygon([px(x/100,z/100) for x,z in b[5]],fill=1)
 dm=ndi.distance_transform_edt(np.array(im)==0)/q
 def luar(p,L=0): return dm[int((p[1]+1010)*q),int((p[0]+760)*q)]>(18+L/2 if L else 14)
 P=[p for p in P if luar(p,p[3]*2.6)]; Mt=[p for p in Mt if luar(p,p[3]*.78)]; Kb=[g for g in G if not luar(g,g[3])]; G=[g for g in G if luar(g,g[3])]
