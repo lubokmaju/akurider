@@ -71,6 +71,38 @@ def box(n,c,s,m,bevel=.01,rot=None,sub=0):
     x,y,z=[v/2 for v in s]; V=[Vector((a*x,b*y,d*z)) for a in(-1,1) for b in(-1,1) for d in(-1,1)]
     if rot: V=[Matrix.Rotation(rot[0],3,'X')@(Matrix.Rotation(rot[2],3,'Z')@(Matrix.Rotation(rot[1],3,'Y')@v)) for v in V]
     V=[v+Vector(c) for v in V]; return obj(n,V,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m,smooth=False,bevel=bevel,sub=sub)
+def garis(P,n,lurus=False):
+    """sampel garis P (x,y,z) kepada n titik ikut panjang"""
+    P=[Vector(p) for p in P]
+    if not lurus and len(P)>2:
+        Q=[]
+        for i in range(len(P)-1):
+            a=P[max(i-1,0)];b=P[i];c=P[i+1];d=P[min(i+2,len(P)-1)]
+            for k in range(8): t=k/8; Q.append(b.lerp(c,t).lerp(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3),.75))
+        P=Q+[P[-1]]
+    s=[0]
+    for i in range(1,len(P)): s.append(s[-1]+(P[i]-P[i-1]).length)
+    o=[];k=0
+    for i in range(n):
+        q=s[-1]*i/(n-1)
+        while k<len(P)-2 and s[k+1]<q: k+=1
+        o.append(P[k].lerp(P[k+1],0 if s[k+1]==s[k] else (q-s[k])/(s[k+1]-s[k])))
+    return o
+def helai(n,A,B,m,bengkak=.012,nu=22,nv=7,tebal=.004,lurus=False,sisi=True,keluar=0):
+    """panel badan antara garis atas A dan garis bawah B; bengkak = lengkung ke luar pada x"""
+    a=garis(A,nu,lurus);b=garis(B,nu,lurus);R=[]
+    if n.startswith('grafik'): # hujung runcing
+        for i in range(nu): t=i/(nu-1); g=min(1,t*3.2+.04)*min(1,(1-t)*2.2+.04); c=(a[i]+b[i])/2; a[i]=c.lerp(a[i],g); b[i]=c.lerp(b[i],g)
+    for i in range(nu): R.append([a[i].lerp(b[i],j/(nv-1))+Vector((bengkak*math.sin(math.pi*j/(nv-1))+keluar,0,0)) for j in range(nv)])
+    o=loft(n,R,m,closed=False,cap=False,solid=tebal)
+    if not sisi: return [o]
+    return [o,mirror(o)]
+def prisma(n,pts,x0,x1,m,bevel=.004):
+    """kepingan rata bentuk bebas (y,z) antara x0..x1"""
+    k=len(pts); V=[(x0,y,z) for y,z in pts]+[(x1,y,z) for y,z in pts]; return obj(n,V,[tuple(range(k)),tuple(range(2*k-1,k-1,-1))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)],m,smooth=False,bevel=bevel)
+def spring(p0,p1,r,k0,m):
+    a,b=Vector(p0),Vector(p1); t=(b-a).normalized(); u=t.orthogonal().normalized(); w=t.cross(u)
+    return tube('spring',[a.lerp(b,k/72)+(u*math.cos(k*k0)+w*math.sin(k*k0))*r for k in range(73)],.0045,m,6,0)
 def join(objs,n,origin=None):
     objs=[o for o in objs if o]
     with bpy.context.temp_override(active_object=objs[0],object=objs[0],selected_objects=objs,selected_editable_objects=objs): bpy.ops.object.join()

@@ -3,7 +3,7 @@
 // f = nada asas setiap cakera (Hz), d = puncak dering (Hz), l = lebar dering, r = kuat nada asas
 export const HON = {
   kapcai: { f: [438], d: 2900, l: 750, r: .30 }, lejen: { f: [424], d: 2750, l: 750, r: .32 }, ombak: { f: [412], d: 2700, l: 800, r: .34 },
-  suku: { f: [402], d: 2550, l: 850, r: .38 }, rs: { f: [396], d: 2600, l: 900, r: .40 }, elektrik: { f: [492], d: 3150, l: 600, r: .22 },
+  suku: { f: [402], d: 2550, l: 850, r: .38 }, rs: { f: [396], d: 2600, l: 900, r: .40 }, fz: { f: [404], d: 2600, l: 850, r: .38 }, fz2: { f: [398], d: 2600, l: 880, r: .39 }, renjer: { f: [418], d: 2700, l: 800, r: .34 }, cub: { f: [455], d: 3000, l: 700, r: .28 }, elektrik: { f: [492], d: 3150, l: 600, r: .22 },
   kereta: { f: [415, 503], d: 2200, l: 900, r: .55 }, hatch: { f: [436], d: 2650, l: 900, r: .42 }, sedan: { f: [402, 498], d: 1750, l: 950, r: .72 }, suv: { f: [349, 436], d: 1500, l: 900, r: .80 }, mpv: { f: [392, 494], d: 2100, l: 900, r: .55 }, van: { f: [340, 426], d: 1700, l: 850, r: .65 },
 };
 /** mula satu hon; pulangan = fungsi henti(masa) */

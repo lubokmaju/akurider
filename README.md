@@ -20,7 +20,7 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 - `src/tetapan.js` nama platform, warna, harga, waktu sesak dan tahap gambar (senang diubah)
 - `src/bandar.js` bandar, `src/langit.js` cuaca, `src/pemain.js` motor dan kamera, `src/trafik.js` kereta dan orang, `src/kerja.js` job dan halangan, `src/hidup.js` lapar, dahaga, tandas dan rehat, `src/masjid.js` Masjid As-Syakirin, `src/mercu.js` Lot 10 dan Pavilion, `src/laman.js` kawasan lapang dan gerai, `src/radio.js` dan `src/stesen.js` radio langsung, `src/rider.js` gerak badan rider, `src/kira.js` sambungan Supabase dan kiraan pemain, `src/setuju.js` persetujuan, `src/akaun.js` akaun Google dan simpanan awan, `src/rekod.js` carta kutipan, pertandingan dan borang hubungi, `admin.html` laman pengurus (perlu log masuk), `laporan.html` laporan awam pertandingan, `src/utama.js` menu dan gelung permainan
 - `JUADAH`, `MINUMAN`, `SUSUT` dan `IBADAT` dalam `src/tetapan.js` mengatur makanan, minuman, kadar lapar dan tempat solat. Kedudukan kedai makan dan tandas awam dipilih oleh permainan, bukan lokasi sebenar
-- Senarai motor (nama, laju, pecut, brek, lincah, warna) ada dalam `MOTOR` di `src/tetapan.js`. Model dibina oleh `tools/bina_motor.py` (kapcai klasik) dan `tools/bina_motor_lain.py <nama>`; selepas itu jalankan `tools/bungkus_model.py`
+- Senarai motor (nama, laju, pecut, brek, lincah, warna) ada dalam `MOTOR` di `src/tetapan.js`. Model dibina oleh `tools/bina_motor.py` (kapcai klasik), `tools/bina_motor_lain.py <nama>` (rim aloi) dan `tools/bina_motor_klasik.py <nama>` (rim jejari: renjer, cub); selepas itu jalankan `tools/bungkus_model.py`
 - `tools/` skrip Python dan Blender yang menghasilkan peta, model dan tekstur
 - `source/` data peta mentah kawasan contoh
 
