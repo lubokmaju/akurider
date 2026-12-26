@@ -8,7 +8,7 @@ export class Kelam extends Pass {
     const c = { tD: { value: null }, pr: { value: new THREE.Vector4() }, df: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() } };
     this.a = new THREE.ShaderMaterial({ uniforms: c, vertexShader: V, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; varying vec2 u; uniform highp sampler2D tD; uniform vec4 pr; uniform vec2 df,px;
       vec3 pos(ivec2 i){ i=clamp(i,ivec2(0),textureSize(tD,0)-1); float d=texelFetch(tD,i,0).r,z=df.x*df.y/(df.y-d*(df.y-df.x)); return vec3(((vec2(i)+.5)*px*2.-1.)*pr.xy*z,-z); }
-      void main(){ ivec2 c=ivec2(gl_FragCoord.xy)*2; vec2 u0=(vec2(c)+.5)*px; vec3 P=pos(c); if(-P.z>90.){ gl_FragColor=vec4(1.,-P.z,0.,1.); return; }
+      void main(){ ivec2 c=clamp(ivec2(gl_FragCoord.xy)*2,ivec2(1),textureSize(tD,0)-2); vec2 u0=(vec2(c)+.5)*px; vec3 P=pos(c); if(-P.z>90.){ gl_FragColor=vec4(1.,-P.z,0.,1.); return; }
         ivec2 X=ivec2(1,0),Y=ivec2(0,1); vec3 r=pos(c+X)-P,l=P-pos(c-X),t=pos(c+Y)-P,b=P-pos(c-Y); vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(t.z)<abs(b.z)?t:b));
         float g=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*6.2832, R=.75+min(-P.z*.03,1.2), s=0.; vec2 k=R/(-P.z)/pr.xy*.5; k=min(k,vec2(.22));
         for(int i=0;i<12;i++){ float f=(float(i)+.5)/12.,a=g+float(i)*2.39996; vec2 e=u0+vec2(cos(a),sin(a))*k*sqrt(f); if(e.x<0.||e.y<0.||e.x>1.||e.y>1.) continue; vec3 q=pos(ivec2(e/px))-P; float d2=dot(q,q); s+=max(0.,dot(q,N)-.02+P.z*.0015)/(d2+.02)*smoothstep(R*1.6,R*.5,sqrt(d2)); }

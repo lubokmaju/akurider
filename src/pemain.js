@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { tampal, K } from './bahan.js';
 import { MOTOR } from './tetapan.js';
-import { RiderManusia, campur, E } from './rider.js';
+import { RiderManusia, KAIN, campur, E } from './rider.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), had = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, halus = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const t1 = V(), t2 = V(), t3 = V(), m4 = new THREE.Matrix4();
 /** arah anggota: paksi -Y ke sasaran, -Z menghala ke kutub */
@@ -26,9 +26,15 @@ export class Rider {
   }
 }
 export function kotakHantar(p) { // beg terma warna platform
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = p.warna; x.fillRect(0, 0, 256, 256); x.fillStyle = p.gelap; x.fillRect(0, 0, 256, 40); x.fillStyle = '#dfe5e6'; x.fillRect(0, 196, 256, 16); x.fillStyle = '#fff'; x.font = '900 62px Rubik, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p.nama, 128, 122, 220); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 5; x.strokeRect(3, 3, 250, 250); x.setLineDash([7, 5]); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.4)'; x.strokeRect(11, 11, 234, 234);
+  const c = document.createElement('canvas'), n = 512; c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = p.warna; x.fillRect(0, 0, n, n); x.fillStyle = p.gelap; x.fillRect(0, 0, n, 84);
+  // zip, jalur pemantul berpetak, poket, jahitan
+  x.fillStyle = '#15171a'; x.fillRect(0, 84, n, 13); x.fillStyle = '#8b9196'; for (let k = 0; k < n; k += 7) x.fillRect(k, 88, 4, 5); x.fillStyle = '#2a2d31'; x.fillRect(236, 80, 16, 34); x.fillStyle = '#c6cccf'; x.fillRect(0, 388, n, 34); x.strokeStyle = 'rgba(90,98,104,.55)'; x.lineWidth = 1.5; for (let k = -40; k < n; k += 11) { x.beginPath(); x.moveTo(k, 388); x.lineTo(k + 34, 422); x.moveTo(k + 34, 388); x.lineTo(k, 422); x.stroke(); }
+  x.fillStyle = '#fff'; x.font = '900 122px Rubik, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p.nama, 256, 246, 430); x.fillStyle = '#17191c'; for (const k of [0, n - 15]) x.fillRect(k, 0, 15, n); x.fillRect(0, n - 16, n, 16);
+  x.setLineDash([9, 7]); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.35)'; x.strokeRect(24, 106, 464, 380); x.beginPath(); x.moveTo(24, 74); x.lineTo(488, 74); x.stroke(); x.setLineDash([]);
+  // habuk jalan di bahagian bawah, tenunan kanvas
+  { const g = x.createLinearGradient(0, 330, 0, n); g.addColorStop(0, 'rgba(120,104,84,0)'); g.addColorStop(1, 'rgba(120,104,84,.34)'); x.fillStyle = g; x.fillRect(0, 330, n, 182); x.fillStyle = 'rgba(0,0,0,.055)'; for (let k = 0; k < n; k += 4) { x.fillRect(k, 0, 1.6, n); x.fillRect(0, k, n, 1.6); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.BoxGeometry(.46, .44, .46, 4, 4, 4), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const v = t1.fromBufferAttribute(P, k), q = v.clone().clampLength(0, .335); v.lerp(q, .8); P.setXYZ(k, v.x, v.y, v.z); } g.computeVertexNormals(); { const N = g.attributes.normal, U = g.attributes.uv; for (let k = 0; k < P.count; k++) if (N.getY(k) > .75) U.setXY(k, .12, .35); }
-  const m = new THREE.Mesh(g, tampal(new THREE.MeshStandardMaterial({ map: t, roughness: .55 }), { kunci: 'beg' })); m.castShadow = true; return m;
+  const m = new THREE.Mesh(g, tampal(new THREE.MeshStandardMaterial({ map: t, roughness: .86, envMapIntensity: .4 }), { ...KAIN, kunci: 'beg', normal: KAIN.normal.replace('.055', '.022') })); m.castShadow = true; return m;
 }
 export class Pemain {
   constructor(G, B, adegan) {

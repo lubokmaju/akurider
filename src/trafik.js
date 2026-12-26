@@ -80,7 +80,7 @@ export class Orang {
   }
 }
 /** gabung motor ringan + penunggang jadi satu jejaring untuk trafik */
-export function motorRingan(kapcai, orang) {
+export function motorRingan(kapcai, orang, kosong) {
   const l = [], tambah = (o, mt) => o.traverse(c => { if (!c.isMesh) return; const g = c.geometry.clone().toNonIndexed(); g.applyMatrix4(mt.clone().multiply(c.matrixWorld)); const n = c.material.name, k = g.attributes.position.count, col = new Float32Array(k * 3), j = { cat: 1, helmet: 2, baju: 2, lampu_depan: 3, lampu_belakang: 4 }[n] || 0; if (j === 1 || j === 2) col.fill(1); else for (let i = 0; i < k; i++) c.material.color.toArray(col, i * 3); for (const at of Object.keys(g.attributes)) if (!['position', 'normal'].includes(at)) g.deleteAttribute(at); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('jns', new THREE.BufferAttribute(new Float32Array(k).fill(j), 1)); l.push(g); });
-  kapcai.scene.updateMatrixWorld(true); tambah(kapcai.scene, new THREE.Matrix4()); const r = new Rider(orang); r.pose(new THREE.Vector3(0, .815, .17), .16, [new THREE.Vector3(-.3, 1.028, -.28), new THREE.Vector3(.3, 1.028, -.28)], [new THREE.Vector3(-.205, .335, .06), new THREE.Vector3(.205, .335, .06)]); r.g.updateMatrixWorld(true); tambah(r.g, new THREE.Matrix4()); r.lk.forEach(() => { }); return mergeGeometries(l);
+  kapcai.scene.updateMatrixWorld(true); tambah(kapcai.scene, new THREE.Matrix4()); if (kosong) return mergeGeometries(l); const r = new Rider(orang); r.pose(new THREE.Vector3(0, .815, .17), .16, [new THREE.Vector3(-.3, 1.028, -.28), new THREE.Vector3(.3, 1.028, -.28)], [new THREE.Vector3(-.205, .335, .06), new THREE.Vector3(.205, .335, .06)]); r.g.updateMatrixWorld(true); tambah(r.g, new THREE.Matrix4()); r.lk.forEach(() => { }); return mergeGeometries(l);
 }
