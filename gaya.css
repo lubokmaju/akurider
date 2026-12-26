@@ -132,3 +132,14 @@ body:not(.jari) .hanyaJari{display:none}
 /* kad lutsinar: sorok kawalan di belakangnya supaya tulisan jelas */
 body:has(#kad.bawah:not([hidden])) :is(#sentuh,#buat,#laju,#cakap,#bBadan,#bSolat,#sapa,#ajak){visibility:hidden}
 body:has(#kad.bawah.radio:not([hidden])) #hud>*{visibility:hidden}@media(max-height:560px){body:has(#kad.bawah:not([hidden])) #hud>*{visibility:hidden}}
+
+/* video selingan: dua jalur hitam, kapsyen dan butang langkau */
+#klip{position:fixed;inset:0;z-index:4;pointer-events:none}#klip[hidden]{display:none}#klip::before,#klip::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000}#klip::before{top:0}#klip::after{bottom:0}
+#klip p{position:absolute;z-index:1;left:max(18px,env(safe-area-inset-left));bottom:calc(11vh + 12px);margin:0;max-width:calc(100vw - 150px);color:#fff;font-weight:700;font-size:18px;text-shadow:0 0 4px #000,0 1px 3px #000}#klip button{position:absolute;z-index:1;right:max(14px,env(safe-area-inset-right));bottom:calc(11vh + 8px);min-height:46px;padding:0 18px;font-size:15px;background:#0d0f12b3;color:#fff;border:1px solid #ffffff66;border-radius:8px;pointer-events:auto}
+#tirai{position:fixed;inset:0;z-index:5;background:#000;opacity:0;pointer-events:none;transition:opacity .2s linear}#tirai.tutup{opacity:1}
+body.klip :is(#hud,#telefon,#sentuh){visibility:hidden}body.klip #hud *{pointer-events:none!important}
+@media(max-height:560px){#klip::before,#klip::after{height:8vh}#klip p{bottom:calc(8vh + 8px);font-size:16px}#klip button{bottom:calc(8vh + 6px)}}
+/* tolok minyak */
+#minyakB{display:flex;align-items:center;gap:7px;justify-content:flex-end;margin:3px 0}.jari #minyakB{justify-content:flex-start}#minyakT{font-size:13px;font-weight:700}#minyak{width:78px;height:9px;border-radius:5px;background:#0d0f12a6;box-shadow:0 0 0 1px #ffffff8c;overflow:hidden}#minyak i{display:block;height:100%;background:#f6f4ee}#minyak.sikit i{background:#ffb02e}#minyak.teruk i{background:#ff5a4a}
+/* job bonus */
+#senarai button.bonus{background:#ffd23c;color:#17191d;box-shadow:inset 0 0 0 3px #17191d}#senarai button.bonus :is(b,span,small){color:#17191d}

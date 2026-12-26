@@ -24,6 +24,13 @@ Permainan 3D rider penghantaran di empat bandar sebenar: Kuala Lumpur (Bukit Bin
 - `tools/` skrip Python dan Blender yang menghasilkan peta, model dan tekstur
 - `source/` data peta mentah kawasan contoh
 
+
+## Video selingan, minyak dan bonus
+
+- `src/klip.js`: babak pendek (3 hingga 6 saat) yang dilakon rider pemain: ambil, hantar, pam tayar, pimpin melintas, tunda motor, angkat orang jatuh, isi minyak, solat, makan, minum, bengkel, rehat. Boleh dilangkau, atau ditutup dalam menu Jeda
+- `src/pam.js`: tujuh stesen minyak setiap bandar, tapak dicari automatik di tanah lapang tepi jalan. Tangki penuh tahan lebih kurang 9 km
+- Job bonus RM20 hingga RM30 keluar sekali-sekala (`BONUS` dalam `src/kerja.js`)
+
 ## Bandar
 - `src/kota.js` senarai bandar: titik mula, jalan utama, jalan sesak, tempat solat, fail peta. Hanya peta bandar yang dipilih dimuat turun
 - `src/mercu_jb.js` mercu tanda Johor Bahru. City Square, gerbang dan kedai warisan Tan Hiok Nee, serta hotel di Meldrum dibina ikut gambar jalan. Data peta JB tiada tinggi bangunan, jadi tinggi dianggar daripada bilangan tingkat, jenis dan luas bangunan (`tools/bandar_cfg.py`)
@@ -45,6 +52,7 @@ Permainan 3D rider penghantaran di empat bandar sebenar: Kuala Lumpur (Bukit Bin
 - [three.js](https://threejs.org) (MIT), fon Bowlby One dan Rubik (OFL)
 - Langit, permukaan jalan, kaki lima dan kesan dinding: imbasan sebenar daripada [Poly Haven](https://polyhaven.com) (CC0); daun: [ambientCG](https://ambientcg.com) (CC0). Diproses oleh `tools/bahan_imbasan.py`
 - Rider dan orang: [MakeHuman](http://www.makehumancommunity.org) base mesh, rig dan pemberat (CC0), baju dan peralatan dibina khas
+- Azan (`data/azan.mp3`): [Eid al-Fitr Fajr azan at Malmö Mosque](https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm), Islamic Center Malmö, Besim Azemi, Barakah, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Dipotong kepada empat takbir pertama, diselaraskan kuatnya
 - Suara orang dan hon angin bas: [ElevenLabs](https://elevenlabs.io) (elevenlabs.io), pelan percuma: bukan untuk kegunaan komersial
 - Radio: siaran awam milik stesen masing-masing, dimainkan terus dari pelayan mereka
 - Model motor, kereta dan muka bangunan dibina khas untuk permainan ini. Semua nama kedai dan platform adalah rekaan.
