@@ -64,5 +64,13 @@ for x,z,a,dd,klcc in pusing(1.6): # peringkat 3: sedikit barisan motor
 for L,B in((8,4.4),(5.5,3.2)): # peringkat 4: batas kecil, separuh saja supaya masih ada ruang jalan kaki
     for x,z,a,dd,klcc in pusing(B*.45):
         if rd.random()<.6 and cuba(x,z,a,L,B): laman(x,z,a,L,B)
+# depan Lot 10 dan Pavilion ialah laluan pejalan kaki: tiada letak kereta atau laman di situ
+im=Image.new('L',(W,H)); D=ImageDraw.Draw(im)
+for b in bg['b']:
+    if b[4] in('Lot 10','Pavilion Kuala Lumpur'): D.polygon([px(x/100,z/100) for x,z in b[5]],fill=1)
+dm=ndi.distance_transform_edt(np.array(im)==0)/q
+def luar(p,L=0): return dm[int((p[1]+1010)*q),int((p[0]+760)*q)]>(18+L/2 if L else 14)
+P=[p for p in P if luar(p,p[3]*2.6)]; Mt=[p for p in Mt if luar(p,p[3]*.78)]; Kb=[g for g in G if not luar(g,g[3])]; G=[g for g in G if luar(g,g[3])]
+K=[k for k in K if luar(k) and not any(math.hypot(k[0]-g[0],k[1]-g[1])<=g[3]/2+1 for g in Kb)]
 json.dump({'parkir':P,'motor':Mt,'rumput':G,'pokok':K},open(R+'laman.json','w'),separators=(',',':'))
 print('parkir',len(P),'petak',sum(p[3]*p[4] for p in P),'baris motor',len(Mt),sum(m[3] for m in Mt),'rumput',len(G),'pokok',len(K),os.path.getsize(R+'laman.json'))
