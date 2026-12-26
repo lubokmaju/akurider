@@ -16,7 +16,8 @@ function lukis() {
   $('#tdTarikh').textContent = st === 'tamat' ? `Tamat ${tarikh(P.tutup)}` : `${st === 'akan' ? 'Mula ' + tarikh(P.mula) + '. ' : ''}Tutup ${tarikh(P.tutup)}`;
   $('#tdSyarat').hidden = !P.syarat; $('#tdSyarat p').textContent = P.syarat; $('#tdSenarai').replaceChildren(...P.atas.map(t => baris(t)));
   $('#tdPeserta').textContent = `${P.peserta} rider dah sertai.` + (P.atas.length ? '' : st === 'jalan' ? ' Belum ada kutipan.' : '');
-  $('#tdStatus').textContent = st === 'tamat' ? 'Pemenang akan disahkan dan dihubungi oleh penganjur.' : j ? (st === 'akan' ? 'Kau dah sertai. Kutipan mula dikira bila pertandingan bermula.' : `Kau di tempat ${j.no} dengan ${rm(j.wang)}. Main dengan internet supaya kutipan dikira.`) : 'Yang dikira ialah jumlah duit job yang kau kutip selepas sertai, sampai tarikh tutup.';
+  $('#tdLaporan').hidden = st === 'akan'; $('#tdLaporan').href = 'laporan.html?p=' + P.id;
+  $('#tdStatus').textContent = P.disahkan ? `Pemenang: ${P.atas[0]?.nama || 'tiada'}. Keputusan dah disahkan.` : st === 'tamat' ? 'Pemenang akan disahkan dan dihubungi oleh penganjur.' : j ? (st === 'akan' ? 'Kau dah sertai. Kutipan mula dikira bila pertandingan bermula.' : `Kau di tempat ${j.no} dengan ${rm(j.wang)}. Main dengan internet supaya kutipan dikira.`) : 'Yang dikira ialah jumlah duit job yang kau kutip selepas sertai, sampai tarikh tutup.';
   $('#tdBorang').hidden = st === 'tamat' || !!j;
 }
 async function muat() { const [a, b] = await Promise.all([panggil('papan'), panggil('pertandingan')]); if (a.ok) data = a.isi; if (b.ok) P = b.isi; lukis(); }

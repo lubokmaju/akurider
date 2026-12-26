@@ -93,3 +93,4 @@ body:not(.jari) .hanyaJari{display:none}
 @media(max-width:760px) and (min-height:561px){#menu #jalur{margin-top:auto}#menu #jalur:not([hidden])+#pilih{margin-top:0}}
 @media(max-width:430px){#carta{width:calc(100vw - 193px);padding:8px}#carta li{gap:4px}}
 @media(max-height:560px){#jalur{position:fixed;z-index:1;top:calc(max(18px,env(safe-area-inset-top)) + 150px);right:max(14px,env(safe-area-inset-right));width:min(300px,38vw)}}
+#tdLaporan{display:flex;align-items:center;justify-content:center;min-height:48px;background:#17191d;color:#fff;border-radius:8px;font-weight:700;font-size:16px}#tdLaporan[hidden]{display:none}
