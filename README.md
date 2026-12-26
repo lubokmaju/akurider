@@ -8,12 +8,13 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 |---|---|---|
 | Gas, brek | W / S atau ↑ / ↓ | butang kanan |
 | Belok | A / D atau ← / → | gelongsor kiri |
-| Kamera, hon, baju hujan | C, H, B | butang skrin |
+| Kamera, hon (tekan lama), baju hujan | C, H, B | butang skrin |
 | Ambil job, buat tindakan, jeda | 1–3, E, P | sentuh |
 
 ## Isi folder
 - `src/tetapan.js` nama platform, warna, harga, waktu sesak dan tahap gambar (senang diubah)
 - `src/bandar.js` bandar, `src/langit.js` cuaca, `src/pemain.js` motor dan kamera, `src/trafik.js` kereta dan orang, `src/kerja.js` job dan halangan, `src/utama.js` menu dan gelung permainan
+- Senarai motor (nama, laju, pecut, brek, lincah, warna) ada dalam `MOTOR` di `src/tetapan.js`. Model dibina oleh `tools/bina_motor.py` (kapcai klasik) dan `tools/bina_motor_lain.py <nama>`; selepas itu jalankan `tools/bungkus_model.py`
 - `tools/` skrip Python dan Blender yang menghasilkan peta, model dan tekstur
 - `source/` data peta mentah kawasan contoh
 

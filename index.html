@@ -15,11 +15,15 @@
   <p class="sub">Hantar makanan dan barang di Kuala Lumpur, dari Bukit Bintang ke KLCC.</p>
   <div id="muatan" role="progressbar" aria-label="Memuatkan bandar"><i></i><span>Membuka peta KL</span></div>
   <form id="pilih" hidden>
+    <fieldset id="pMotor"><legend>Motor</legend><div class="motor"><button type="button" id="mKiri" aria-label="Motor sebelum"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div class="info" aria-live="polite"><b id="namaMotor"></b><span id="ketMotor"></span><div class="ukur"><span>Laju<i><u id="m_laju"></u></i></span><span>Pecut<i><u id="m_pecut"></u></i></span><span>Kawal<i><u id="m_kawal"></u></i></span></div></div><button type="button" id="mKanan" aria-label="Motor seterusnya"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div><div id="warnaMotor" role="group" aria-label="Warna motor"></div></fieldset>
     <fieldset><legend>Platform</legend><div class="deret" id="pPlatform"></div></fieldset>
+    <button type="button" id="bLagi" aria-expanded="false" aria-controls="lagi"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8 8 8-8"/></svg></button>
+    <div id="lagi">
     <fieldset><legend>Pakaian</legend><div class="deret" id="pPakaian"></div></fieldset>
     <fieldset><legend>Sasaran hari ini</legend><div class="deret" id="pSasaran"></div></fieldset>
     <fieldset><legend>Mula kerja</legend><div class="deret" id="pWaktu"></div></fieldset>
     <label class="suis"><input type="checkbox" id="solat"><i></i>Ingatkan waktu solat</label>
+    </div>
     <div class="aksi"><button type="submit" id="mula">Mula kerja</button><button type="button" id="sambung" hidden>Sambung</button></div>
   </form>
   <p class="kredit">Data peta © penyumbang <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> dan <a target="_blank" rel="noopener" href="https://overturemaps.org">Overture Maps</a></p>
