@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aku Rider</title>
+<meta name="claude:search" content="Aku Rider ialah permainan 3D tunggang motor sebagai rider penghantaran di Kuala Lumpur sebenar, dari Bukit Bintang ke KLCC. Pemain pilih platform, pakaian dan sasaran duit, ambil job makanan atau barang, ikut laluan, elak sesak, hujan, lubang dan kemalangan. Bandar terbuka seperti GTA, malam bercahaya dan jalan basah, enam sudut kamera, main di telefon atau komputer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="gaya.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/jsm/"}}</script>
+</head>
+<body class="muat">
+<canvas id="layar"></canvas>
+<main id="menu">
+  <h1>Aku<br>Rider</h1>
+  <p class="sub">Hantar makanan dan barang di Kuala Lumpur, dari Bukit Bintang ke KLCC.</p>
+  <div id="muatan" role="progressbar" aria-label="Memuatkan bandar"><i></i><span>Membuka peta KL</span></div>
+  <form id="pilih" hidden>
+    <fieldset><legend>Platform</legend><div class="deret" id="pPlatform"></div></fieldset>
+    <fieldset><legend>Pakaian</legend><div class="deret" id="pPakaian"></div></fieldset>
+    <fieldset><legend>Sasaran hari ini</legend><div class="deret" id="pSasaran"></div></fieldset>
+    <fieldset><legend>Mula kerja</legend><div class="deret" id="pWaktu"></div></fieldset>
+    <label class="suis"><input type="checkbox" id="solat"><i></i>Ingatkan waktu solat</label>
+    <div class="aksi"><button type="submit" id="mula">Mula kerja</button><button type="button" id="sambung" hidden>Sambung</button></div>
+  </form>
+  <p class="kredit">Data peta © penyumbang <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> dan <a href="https://overturemaps.org">Overture Maps</a></p>
+</main>
+<section id="hud" hidden>
+  <div id="atasKiri">
+    <div id="wang"><b>RM0.00</b><span>daripada RM100</span><div class="bar"><i></i></div></div>
+    <div id="keadaan"><span id="jam">5:30 petang</span><span id="cuaca">Cerah</span></div>
+    <div id="tenaga"><span>Tenaga</span><div class="bar"><i></i></div></div>
+  </div>
+  <div id="arah" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4v10H9V11H5z"/></svg><div><b></b><span></span></div></div>
+  <div id="kanan"><canvas id="peta" width="340" height="340" aria-label="Peta kecil"></canvas><div class="butang"><button id="bKamera" title="Tukar kamera (C)">Kamera</button><button id="bJeda" title="Jeda (P)">Jeda</button></div></div>
+  <div id="jobSemasa" hidden><b></b><span class="isi"></span><div class="bar"><i></i></div><div class="kaki"><span class="masa"></span><span class="mutu"></span></div></div>
+  <div id="laju"><b>0</b><span>km/j</span><em></em></div>
+  <button id="buat" hidden></button>
+  <div id="cakap" role="status" aria-live="polite"></div>
+  <div id="sentuh"><div id="stereng"><i></i></div><button id="hon">Hon</button><button id="brek">Brek</button><button id="gas">Gas</button></div>
+</section>
+<section id="telefon" hidden aria-label="Tawaran job"><header><b></b><span></span></header><div id="senarai"></div><button id="nanti">Nanti dulu</button></section>
+<section id="kad" hidden role="dialog" aria-modal="true"><div></div></section>
+<script type="module" src="src/utama.js"></script>
+</body>
+</html>

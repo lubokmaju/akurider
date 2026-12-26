@@ -82,7 +82,7 @@ def t1():   # hotel atau pejabat konkrit lama
 def t2():   # kondo beranda
     m=mat('putih',(.82,.80,.76),.85,0,.26); fr=mat('alum',(.30,.31,.32),.4)
     for f in range(4):
-        z=f*FH; cube(0,0,z-.1,4*BW,1.5,.2,m); 
+        z=f*FH; cube(0,0,z-.1,4*BW,1.47,.2,m); 
         for b in range(4):
             x=b*BW; deep=b%2==0; y=.0 if deep else -1.0
             cube(x,.2+y*0,z,BW,.1,FH,mat('dalam',(.58,.55,.50),.9)); 
