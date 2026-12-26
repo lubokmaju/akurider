@@ -29,3 +29,21 @@ export const TAHAP = {
   sederhana: { nama: 'Sederhana', muka: 512, pokok: .85, pokokDekat: 120, pandang: 1000, bayang: 2048, jarakBayang: 85, hujan: 3000, pantul: .35, bloom: 1, msaa: 0, dpr: 1.25, kereta: 44, orang: 26, jauh: 4500 },
   tinggi: { nama: 'Tinggi', muka: 1024, pokok: 1, pokokDekat: 220, pandang: 1600, bayang: 4096, jarakBayang: 130, hujan: 6000, pantul: .6, bloom: 1, msaa: 4, dpr: 1.75, kereta: 70, orang: 44, jauh: 5600 },
 };
+/** tempat solat [jenis, nama, x, z] daripada data peta sebenar; yang jelas tersalah letak dalam data dibuang */
+export const IBADAT = [
+  ['masjid', 'Masjid As-Syakirin KLCC', 587, -618], ['surau', 'Surau Ar-Rahman', -434, -835], ['surau', 'Surau MaTiC', -419, -486], ['surau', 'Surau Shangri-La', -533, -199], ['surau', 'Surau Bangunan AmBank', -515, 188],
+  ['surau', 'Surau Menara Prestige', -143, -402], ['surau', 'Surau Menara Etiqa', 40, -186], ['surau', 'Surau Permata Sapura', 247, -121], ['surau', 'Surau ExxonMobil', 451, -240], ['surau', 'Surau Hotel Pullman', 363, 213],
+  ['surau', 'Surau MYTR', 663, 474], ['surau', 'Surau Bangladesh', -194, 398], ['surau', 'Surau Plaza Low Yat', -151, 874], ['surau', 'Surau Menara Public Bank', 23, -760], ['surau', 'Surau Al-Muhsinin KLCC', 16, -645],
+];
+/** makanan: kos RM, kenyang = tambah perut, minit = masa makan */
+export const JUADAH = [
+  { id: 'burger', nama: 'Burger', kos: 7, kenyang: 45, minit: 12, warna: '#b3261e', kedai: ['Burger Bakar Abang Man', 'Burger Tepi Jalan'] },
+  { id: 'kandar', nama: 'Nasi kandar', kos: 10, kenyang: 65, minit: 20, warna: '#1d6b3a', kedai: ['Nasi Kandar Kampung', 'Nasi Kandar Pak Mail'] },
+  { id: 'lemak', nama: 'Nasi lemak', kos: 5, kenyang: 45, minit: 12, warna: '#8a5a12', kedai: ['Nasi Lemak Wangi', 'Warung Mak Teh'] },
+  { id: 'mi', nama: 'Mi goreng', kos: 7, kenyang: 50, minit: 15, warna: '#c4570c', kedai: ['Mi Mamak Corner', 'Mi Goreng Seri'] },
+  { id: 'ayam', nama: 'Ayam goreng', kos: 12, kenyang: 60, minit: 15, warna: '#a3341a', kedai: ['Ayam Goreng Rangup'] },
+  { id: 'roti', nama: 'Roti canai', kos: 3, kenyang: 28, minit: 10, warna: '#234f8f', kedai: ['Roti Canai Kencang', 'Kopitiam Ah Weng'] },
+];
+export const MINUMAN = [['Air mineral, RM2', 2, 55, 3, 0], ['Teh ais, RM3', 3, 45, 5, 6], ['Air isotonik, RM4', 4, 70, 3, 10], ['Roti dan susu, RM5', 5, 40, 5, 6, 22]]; // nama, kos, air, minit, tenaga, perut
+/** kadar susut setiap saat bermain */
+export const SUSUT = { perut: .09, air: .12, lega: .085 };

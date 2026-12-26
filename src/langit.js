@@ -48,13 +48,15 @@ export class Langit {
     this.titis.visible = this.hujan > .03; this.bloom.strength = lerp(.16, .62, K.uMalam.value); this.bloom.threshold = lerp(1.15, .82, K.uMalam.value); this.r.toneMappingExposure = lerp(1.28, .92, siang); this.warna.uniforms.t.value = K.uMasa.value;
   }
   lukis(dt) {
-    const r = this.r, k = this.kam; K.uPantulAda.value = 0;
-    if (this.tahap.pantul && this.basah > .06) { // kamera cermin pada y=0
+    const r = this.r, k = this.kam, rg = this.ringan || 0, n = this.bil = (this.bil || 0) + 1, lama = rg && n % 2 && K.uPantul.value; K.uPantulAda.value = 0; this.bloom.enabled = rg < 3;
+    if (this.tahap.pantul && this.basah > .06 && rg < 2 && lama) K.uPantulAda.value = 1; // guna pantulan bingkai lepas
+    else if (this.tahap.pantul && this.basah > .06 && rg < 2) { // kamera cermin pada y=0
       const c = this.kc; c.projectionMatrix.copy(k.projectionMatrix); k.updateMatrixWorld(); const S = new THREE.Matrix4().makeScale(1, -1, 1); c.matrixAutoUpdate = false; c.matrix.copy(S).multiply(k.matrixWorld).multiply(new THREE.Matrix4().makeScale(1, -1, 1)); c.matrixWorld.copy(c.matrix); c.matrixWorldInverse.copy(c.matrix).invert(); c.matrixWorldAutoUpdate = false;
       const P = c.projectionMatrix.clone(); P.elements[1] *= -1; P.elements[5] *= -1; P.elements[9] *= -1; c.projectionMatrix.copy(P).multiply(new THREE.Matrix4()); c.projectionMatrixInverse.copy(P).invert();
       // dua cermin (dunia dan skrin) mengekalkan arah segi tiga
       K.uPantul.value = null; const v = this.sorok.map(m => m.visible); this.sorok.forEach(m => m.visible = false); const t = this.titis.visible, sh = r.shadowMap.autoUpdate; this.titis.visible = false; r.shadowMap.autoUpdate = false; r.clippingPlanes = this.satah; const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(this.rt); r.clear(); r.render(this.adegan, c); r.setRenderTarget(null); r.toneMapping = tm; r.clippingPlanes = []; r.shadowMap.autoUpdate = sh; this.titis.visible = t; this.sorok.forEach((m, i) => m.visible = v[i]); K.uPantul.value = this.rt.texture; K.uPantulAda.value = 1;
     }
-    this.komp.render(dt);
+    // bila peranti perlahan, bayang dilukis selang satu atau dua bingkai
+    r.shadowMap.autoUpdate = !rg; if (rg) r.shadowMap.needsUpdate = n % (rg > 1 ? 3 : 2) === 0; this.komp.render(dt);
   }
 }

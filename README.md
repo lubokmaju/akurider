@@ -6,14 +6,16 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 
 | Kawalan | Komputer | Telefon |
 |---|---|---|
-| Gas, brek | W / S atau ↑ / ↓ | butang kanan |
-| Belok | A / D atau ← / → | gelongsor kiri |
+| Gas, brek, undur | W / S atau ↑ / ↓, X | Pulas (tarik ke bawah) atau butang, pilih dalam Laras |
+| Belok | A / D atau ← / → | tuas kiri: atas ke kanan, bawah ke kiri |
 | Kamera, hon (tekan lama), baju hujan | C, H, B | butang skrin |
+| Keadaan badan, radio | R, M (`,` dan `.` tukar stesen) | butang skrin |
 | Ambil job, buat tindakan, jeda | 1–3, E, P | sentuh |
 
 ## Isi folder
 - `src/tetapan.js` nama platform, warna, harga, waktu sesak dan tahap gambar (senang diubah)
-- `src/bandar.js` bandar, `src/langit.js` cuaca, `src/pemain.js` motor dan kamera, `src/trafik.js` kereta dan orang, `src/kerja.js` job dan halangan, `src/utama.js` menu dan gelung permainan
+- `src/bandar.js` bandar, `src/langit.js` cuaca, `src/pemain.js` motor dan kamera, `src/trafik.js` kereta dan orang, `src/kerja.js` job dan halangan, `src/hidup.js` lapar, dahaga, tandas dan rehat, `src/masjid.js` Masjid As-Syakirin, `src/radio.js` dan `src/stesen.js` radio langsung, `src/rider.js` gerak badan rider, `src/utama.js` menu dan gelung permainan
+- `JUADAH`, `MINUMAN`, `SUSUT` dan `IBADAT` dalam `src/tetapan.js` mengatur makanan, minuman, kadar lapar dan tempat solat. Kedudukan kedai makan dan tandas awam dipilih oleh permainan, bukan lokasi sebenar
 - Senarai motor (nama, laju, pecut, brek, lincah, warna) ada dalam `MOTOR` di `src/tetapan.js`. Model dibina oleh `tools/bina_motor.py` (kapcai klasik) dan `tools/bina_motor_lain.py <nama>`; selepas itu jalankan `tools/bungkus_model.py`
 - `tools/` skrip Python dan Blender yang menghasilkan peta, model dan tekstur
 - `source/` data peta mentah kawasan contoh
@@ -21,4 +23,7 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 ## Kredit
 - Data peta © penyumbang [OpenStreetMap](https://www.openstreetmap.org/copyright), melalui [Overture Maps](https://overturemaps.org), lesen ODbL
 - [three.js](https://threejs.org) (MIT), fon Bowlby One dan Rubik (OFL)
-- Model motor, rider, kereta dan muka bangunan dibina khas untuk permainan ini. Semua nama kedai dan platform adalah rekaan.
+- Rider dan orang: [MakeHuman](http://www.makehumancommunity.org) base mesh, rig dan pemberat (CC0), baju dan peralatan dibina khas
+- Suara orang dan hon angin bas: [ElevenLabs](https://elevenlabs.io) (elevenlabs.io), pelan percuma: bukan untuk kegunaan komersial
+- Radio: siaran awam milik stesen masing-masing, dimainkan terus dari pelayan mereka
+- Model motor, kereta dan muka bangunan dibina khas untuk permainan ini. Semua nama kedai dan platform adalah rekaan.
