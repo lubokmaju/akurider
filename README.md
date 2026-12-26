@@ -2,7 +2,9 @@
 
 Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bintang ke KLCC.
 
-**Main:** hidangkan folder ini dengan mana-mana pelayan web (contoh `python3 -m http.server`) dan buka `index.html`. Tiada langkah bina.
+**Main terus:** https://lubokmaju.github.io/akurider/
+
+**Main dari salinan sendiri:** hidangkan folder ini dengan mana-mana pelayan web (contoh `python3 -m http.server`) dan buka `index.html`. Tiada langkah bina.
 
 | Kawalan | Komputer | Telefon |
 |---|---|---|
