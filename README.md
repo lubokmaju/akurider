@@ -9,7 +9,7 @@ Permainan 3D rider penghantaran di dua bandar sebenar: Kuala Lumpur (Bukit Binta
 | Kawalan | Komputer | Telefon |
 |---|---|---|
 | Gas, brek, undur | W / S atau ↑ / ↓, X | Pulas (tarik ke bawah) atau butang, pilih dalam Laras |
-| Belok | A / D atau ← / → | tuas kiri: atas ke kanan, bawah ke kiri |
+| Belok | A / D atau ← / → | tuas kiri: atas ke kanan, bawah ke kiri. Sengetkan phone ke arah sama untuk belok lebih tajam (`src/iring.js`, tukar dalam Laras) |
 | Kamera, hon (tekan lama), baju hujan | C, H, B | butang skrin |
 | Keadaan badan, radio | R, M (`,` dan `.` tukar stesen) | butang skrin |
 | Ambil job, buat tindakan, jeda | 1–3, E, P | sentuh |
