@@ -35,7 +35,7 @@ async function muat() {
   hidup = new Hidup({ s, pm, kerja, langit, bunyi, kad, tutupKad, cakap, rm, jarakTeks, simpan: simpanKerja, waktuSolat, kadSolat, tunda: f => { kadTunda ||= f; }, hud: k => { hudT = 0; s.g = kerja.L ? s.g : null; if (k) tj = 4; } });
   pm.kena = sb => { bunyi.dentum(260, .8, .5); s.tenaga = Math.max(0, s.tenaga - 6); rosak(22); s.sebab = sb; }; pm.bunyiLanggar = v => { bunyi.dentum(320, Math.min(.6, v * .06), .22); if (v > 2.5) rosak(v * 1.6); };
   garaj.kapcai = Promise.resolve(G.kapcai); s.wm = had(s.wm | 0, 0, 3); await pasangMotor(); dpr = Math.min(devicePixelRatio || 1, T.dpr); addEventListener('resize', saiz); saiz(); petaKecil(); binaMenu(); ringkas(); pentasMenu();
-  maju('Sedia'); await new Promise(q => requestAnimationFrame(q)); gelung(performance.now()); $('#muatan').hidden = true; $('#pilih').hidden = false; document.body.classList.remove('muat');
+  maju('Sedia'); await new Promise(q => requestAnimationFrame(q)); gelung(performance.now()); $('#muatan').hidden = true; $('#pilih').hidden = false; document.body.classList.remove('muat'); setTimeout(() => dispatchEvent(new Event('akurider:sedia')), 1500);
 }
 function saiz() { const w = innerWidth, h = innerHeight; r.setPixelRatio(dpr); r.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); langit.saiz(w, h, dpr); }
 const pf = () => PLATFORM.find(p => p.id === s.pf);

@@ -14,6 +14,8 @@ Permainan 3D rider penghantaran di Kuala Lumpur sebenar. Jalan contoh: Bukit Bin
 | Keadaan badan, radio | R, M (`,` dan `.` tukar stesen) | butang skrin |
 | Ambil job, buat tindakan, jeda | 1–3, E, P | sentuh |
 
+**Pasang:** buka laman game dengan Chrome di Android dan tekan **Pasang**. Lepas sekali dimuat, game boleh dibuka tanpa internet (kecuali radio). `manifest.webmanifest`, `sw.js`, `src/pasang.js` dan `ikon/` mengurus pemasangan.
+
 ## Isi folder
 - `src/tetapan.js` nama platform, warna, harga, waktu sesak dan tahap gambar (senang diubah)
 - `src/bandar.js` bandar, `src/langit.js` cuaca, `src/pemain.js` motor dan kamera, `src/trafik.js` kereta dan orang, `src/kerja.js` job dan halangan, `src/hidup.js` lapar, dahaga, tandas dan rehat, `src/masjid.js` Masjid As-Syakirin, `src/radio.js` dan `src/stesen.js` radio langsung, `src/rider.js` gerak badan rider, `src/utama.js` menu dan gelung permainan

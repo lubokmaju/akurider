@@ -5,6 +5,11 @@
 <title>Aku Rider</title>
 <meta name="claude:search" content="Aku Rider ialah permainan 3D tunggang motor sebagai rider penghantaran di Kuala Lumpur sebenar, dari Bukit Bintang ke KLCC. Pemain pilih platform, pakaian dan sasaran duit, ambil job makanan atau barang, ikut laluan, elak sesak, hujan, lubang dan kemalangan. Bandar terbuka seperti GTA, malam bercahaya dan jalan basah, enam sudut kamera, main di telefon atau komputer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0f12">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-192.png">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.acaraPasang=e})</script>
 <link rel="stylesheet" href="gaya.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/jsm/"}}</script>
 </head>
@@ -27,6 +32,7 @@
     </div>
     <div class="aksi"><button type="submit" id="mula">Mula kerja</button><button type="button" id="sambung" hidden>Sambung</button></div>
   </form>
+  <button type="button" id="bPasang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M5 20h14"/></svg>Pasang di skrin utama</button>
   <p class="kredit">Data peta © penyumbang <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> dan <a target="_blank" rel="noopener" href="https://overturemaps.org">Overture Maps</a>. Suara: <a href="https://elevenlabs.io">elevenlabs.io</a></p>
 </main>
 <section id="hud" hidden>
@@ -51,7 +57,9 @@
   <div id="sentuh"><div id="stereng"><i></i></div><div id="tuas" role="slider" aria-label="Stereng: atas belok kanan, bawah belok kiri" aria-valuenow="0"><svg viewBox="0 0 24 24"><path d="M5 20v-6a5 5 0 0 1 5-5h9M14 4l5 5-5 5"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M19 4v6a5 5 0 0 1-5 5H5M10 20l-5-5 5-5"/></svg></div><div id="pulas" role="slider" aria-label="Throttle: tarik ke bawah untuk tambah minyak" aria-valuenow="0"><div></div><u></u><span>Minyak<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></span></div><button id="hon">Hon</button><button id="undur">Undur</button><button id="brek">Brek</button><button id="gas">Gas</button></div>
 </section>
 <section id="telefon" hidden aria-label="Tawaran job"><header><b></b><span></span></header><div id="senarai"></div><button id="nanti">Nanti dulu</button></section>
+<section id="pasang" hidden role="dialog" aria-modal="true" aria-labelledby="pasangTajuk"><div><img src="ikon/ikon-192.png" alt="" width="84" height="84"><h2 id="pasangTajuk">Pasang Aku Rider?</h2><p>Game duduk di skrin utama macam app biasa: skrin penuh, dan boleh dibuka walaupun tiada internet.</p><ol hidden></ol><button type="button" id="pasangYa">Pasang</button><button type="button" id="pasangNanti">Main dulu</button></div></section>
 <section id="kad" hidden role="dialog" aria-modal="true"><div></div></section>
+<script type="module" src="src/pasang.js"></script>
 <script type="module" src="src/utama.js"></script>
 </body>
 </html>
