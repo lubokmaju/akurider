@@ -44,5 +44,5 @@ export const JUADAH = [
 ];
 export const MINUMAN = [['Air mineral, RM2', 2, 55, 3, 0], ['Teh ais, RM3', 3, 45, 5, 6], ['Air isotonik, RM4', 4, 70, 3, 10], ['Roti dan susu, RM5', 5, 40, 5, 6, 22]]; // nama, kos, air, minit, tenaga, perut
 /** kadar susut setiap saat bermain */
-export const SAMBUNG = 50, TANGKI = 180; // % badan percuma setiap kali sambung; meter bagi setiap 1% minyak
+export const SAMBUNG = 50, TANGKI = 180; // % badan dan minyak percuma setiap kali sambung; meter bagi setiap 1% minyak
 export const SUSUT = { perut: .063, air: .084, lega: .06 }, PANCIT = { biasa: .195, tahan: .05 }; // dikurangkan 30% selepas maklum balas pemain: PANCIT ialah peluang setiap kali langgar lubang laju

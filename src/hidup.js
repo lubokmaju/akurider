@@ -5,8 +5,8 @@ const NAMA = { perut: 'Perut', air: 'Air', lega: 'Tandas', tenaga: 'Tenaga' };
 export class Hidup {
   /** k: { s, pm, kerja, langit, bunyi, kad, tutupKad, cakap, rm, jarakTeks, simpan, waktuSolat, kadSolat, tunda, hud } */
   constructor(k) { Object.assign(this, k); this.mula(); }
-  /** main baru: badan dan tangki penuh. Sambung: badan ditambah SAMBUNG% percuma, minyak ikut simpanan. Pulangkan true kalau bonus terasa */
-  mula(d) { const s = this.s, k = ['perut', 'air', 'lega', 'tenaga'], kurang = !!d && k.some(n => (d[n] ?? 100) < 99.5); Object.assign(s, PENUH); if (d) for (const n of k) s[n] = had((d[n] ?? 100) + SAMBUNG, 0, 100); s.minyak = d?.minyak ?? 100; this.pm.habis = this.s.minyak <= 0; this.ingat = {}; this.kataT = 0; return kurang; }
+  /** main baru: badan dan tangki penuh. Sambung: badan dan minyak ditambah SAMBUNG% percuma. Pulangkan true kalau bonus terasa */
+  mula(d) { const s = this.s, k = ['perut', 'air', 'lega', 'tenaga', 'minyak'], kurang = !!d && k.some(n => (d[n] ?? 100) < 99.5); Object.assign(s, PENUH); if (d) for (const n of k) s[n] = had((d[n] ?? 100) + SAMBUNG, 0, 100); else s.minyak = 100; this.pm.habis = this.s.minyak <= 0; this.ingat = {}; this.kataT = 0; return kurang; }
   ambil() { const { perut, air, lega, minyak } = this.s; return { perut, air, lega, minyak }; }
   tambah(o) { for (const k in o) this.s[k] = had(this.s[k] + o[k], 0, 100); }
   /** masa berlalu tanpa menunggang (makan, solat, rehat) */
