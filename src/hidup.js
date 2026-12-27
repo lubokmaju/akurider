@@ -1,11 +1,12 @@
 // Hidup macam betul: lapar, dahaga, tandas dan penat. Setiap satu kena pergi ke tempatnya.
-import { JUADAH, MINUMAN, SUSUT } from './tetapan.js';
+import { JUADAH, MINUMAN, SUSUT, SAMBUNG, TANGKI } from './tetapan.js';
 const had = (v, a, b) => Math.max(a, Math.min(b, v)), PENUH = { perut: 100, air: 100, lega: 100 };
 const NAMA = { perut: 'Perut', air: 'Air', lega: 'Tandas', tenaga: 'Tenaga' };
 export class Hidup {
   /** k: { s, pm, kerja, langit, bunyi, kad, tutupKad, cakap, rm, jarakTeks, simpan, waktuSolat, kadSolat, tunda, hud } */
   constructor(k) { Object.assign(this, k); this.mula(); }
-  mula(d) { Object.assign(this.s, PENUH, d ? { perut: d.perut ?? 100, air: d.air ?? 100, lega: d.lega ?? 100 } : {}); this.s.minyak = d?.minyak ?? 60; this.pm.habis = this.s.minyak <= 0; this.ingat = {}; this.kataT = 0; }
+  /** main baru: badan dan tangki penuh. Sambung: badan ditambah SAMBUNG% percuma, minyak ikut simpanan. Pulangkan true kalau bonus terasa */
+  mula(d) { const s = this.s, k = ['perut', 'air', 'lega', 'tenaga'], kurang = !!d && k.some(n => (d[n] ?? 100) < 99.5); Object.assign(s, PENUH); if (d) for (const n of k) s[n] = had((d[n] ?? 100) + SAMBUNG, 0, 100); s.minyak = d?.minyak ?? 100; this.pm.habis = this.s.minyak <= 0; this.ingat = {}; this.kataT = 0; return kurang; }
   ambil() { const { perut, air, lega, minyak } = this.s; return { perut, air, lega, minyak }; }
   tambah(o) { for (const k in o) this.s[k] = had(this.s[k] + o[k], 0, 100); }
   /** masa berlalu tanpa menunggang (makan, solat, rehat) */
@@ -19,8 +20,8 @@ export class Hidup {
   // ---------- minyak (motor elektrik: bateri)
   get elektrik() { return !!this.pm.M.bunyi.elektrik; }
   get bahan() { return this.elektrik ? 'Bateri' : 'Minyak'; }
-  /** guna minyak ikut jarak: tangki penuh tahan lebih kurang 9 km */
-  gunaMinyak(jarak) { const s = this.s, pm = this.pm; if (s.minyak <= 0) return; s.minyak = Math.max(0, s.minyak - jarak / 90 * (pm.M.laju > 33 ? 1.2 : pm.M.laju < 24 ? .85 : 1)); const g = this.ingat; if (s.minyak > 40) g.minyak = 0; if (s.minyak < 25 && !g.minyak && !this.kerja.singgah) { g.minyak = 1; this.bunyi.amaran(); this.tunda(() => this.kadMinyak(1)); } if (s.minyak <= 0) { pm.habis = true; this.bunyi.amaran(); this.tunda(() => this.kadHabis()); } }
+  /** guna minyak ikut jarak: tangki penuh tahan lebih kurang 18 km */
+  gunaMinyak(jarak) { const s = this.s, pm = this.pm; if (s.minyak <= 0) return; s.minyak = Math.max(0, s.minyak - jarak / TANGKI * (pm.M.laju > 33 ? 1.2 : pm.M.laju < 24 ? .85 : 1)); const g = this.ingat; if (s.minyak > 40) g.minyak = 0; if (s.minyak < 25 && !g.minyak && !this.kerja.singgah) { g.minyak = 1; this.bunyi.amaran(); this.tunda(() => this.kadMinyak(1)); } if (s.minyak <= 0) { pm.habis = true; this.bunyi.amaran(); this.tunda(() => this.kadHabis()); } }
   kadMinyak(auto) { const d = this.cari(this.kerja.minyak), t = this.bahan; this.kad(auto ? `${t} nak habis` : 'Cari stesen minyak', [`${t} tinggal ${Math.round(this.s.minyak)}%.` + (auto ? ' Kalau habis, kau kena tolak motor.' : ''), ...this.bawa()], [...(d ? [[`Cari stesen: ${d.b.nama}, ${this.jarakTeks(d.L)}`, () => this.pergi(d.b), 1]] : []), [auto ? 'Nanti dulu' : 'Tak jadi', () => this.tutupKad()]], 1); }
   kadHabis() { const s = this.s, d = this.cari(this.kerja.minyak), t = this.bahan, isi = (kos, n, teks) => () => { this.tutupKad(); s.wang = Math.max(0, s.wang - kos); this.minit(10); this.guna(15); this.pm.habis = this.pm.tolak = false; s.minyak = n; this.ingat.minyak = 1; this.bunyi.ambil(); this.cakap(teks, 'baik'); this.hud(); this.simpan(); };
     this.kad(`${t} habis`, ['Motor mati tepi jalan. Nak buat apa?', ...this.bawa()], [...(d ? [[`Tolak motor ke ${d.b.nama}, ${this.jarakTeks(d.L)}`, () => { this.pm.tolak = true; s.tepi = 1; this.pergi(d.b); }, 1]] : []), [this.elektrik ? 'Sewa bateri kecil, RM5' : 'Minta orang belikan sebotol, RM5', isi(5, 14, 'Cukup untuk sampai ke stesen.'), 0, s.wang < 5], ...(s.wang < 5 ? [['Tumpang kawan rider, percuma', isi(0, 8, 'Kawan rider tolong. Terus pergi isi minyak.')]] : [])], 1); }

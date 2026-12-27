@@ -28,7 +28,7 @@ Permainan 3D rider penghantaran di enam bandar sebenar: Kuala Lumpur (Bukit Bint
 ## Video selingan, minyak dan bonus
 
 - `src/klip.js`: babak pendek (3 hingga 6 saat) yang dilakon rider pemain: ambil, hantar, pam tayar, pimpin melintas, tunda motor, angkat orang jatuh, isi minyak, solat, makan, minum, bengkel, rehat. Boleh dilangkau, atau ditutup dalam menu Jeda
-- `src/pam.js`: tujuh stesen minyak setiap bandar, tapak dicari automatik di tanah lapang tepi jalan. Tangki penuh tahan lebih kurang 9 km
+- `src/pam.js`: tujuh stesen minyak setiap bandar, tapak dicari automatik di tanah lapang tepi jalan. Tangki penuh tahan lebih kurang 18 km
 - Job bonus RM20 hingga RM30 keluar sekali-sekala (`BONUS` dalam `src/kerja.js`)
 
 ## Bandar
