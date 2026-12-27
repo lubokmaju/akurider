@@ -151,3 +151,15 @@ body.klip :is(#hud,#telefon,#sentuh){visibility:hidden}body.klip #hud *{pointer-
 @keyframes cap{0%,100%{transform:rotate(-10deg) scale(.9)}50%{transform:rotate(-10deg) scale(1.08)}}
 #bBandar .baru{position:absolute;z-index:1;right:-6px;top:-26px;pointer-events:none}#bdSenarai button{position:relative}#bdSenarai .baru{position:absolute;right:4px;top:-20px;width:58px;height:58px}#bdSenarai button:has(.baru) em{align-self:end}
 @media(prefers-reduced-motion:reduce){#bBandar::after,#bRamai::after{opacity:.7}.baru{transform:rotate(-10deg)}}
+
+/* menu: ruang pameran rider dan motor, kotak skor diringkaskan supaya tak menutup rider */
+#pentas{display:none}
+@media(max-width:760px) and (min-height:561px){
+#pentas{display:block;flex:1 0 max(210px,100svh - 446px);pointer-events:none}#menu:has(#jalur:not([hidden])) #pentas{flex-basis:max(210px,100svh - 510px)}
+body:not(.main) #layar{filter:brightness(1.28) saturate(1.06)}
+#menu{justify-content:flex-start}#menu>*{flex-shrink:0}#menu form,#menu #muatan,#menu #jalur{margin-top:0}
+#menu h1{font-size:min(44px,11.4vw)}#ketMotor,#pMotor legend,#pMotor+fieldset legend{display:none}
+#menu::before{background:linear-gradient(0deg,#0d0f12f5 40%,#0d0f1200 58%,#0d0f1200 82%,#0d0f1299)}
+}
+@media(max-width:760px),(max-height:560px){#carta{padding:6px 10px}#carta li:nth-child(n+2){display:none}#carta ol{margin-top:1px}.tukarNama{margin-top:3px;padding-top:3px}}
+@media(max-height:560px){#carta{width:min(230px,30vw)}#jalur{top:auto;bottom:max(12px,env(safe-area-inset-bottom));width:min(220px,29vw)}}
