@@ -11,7 +11,8 @@ function papar() {
   for (const t of l) { const i = document.createElement('li'); i.textContent = t; cara.append(i); } cara.hidden = !l.length; b.hidden = !acara; $('#pasangNanti').textContent = acara ? 'Main dulu' : 'Faham, main dulu'; el.hidden = false; (acara ? b : $('#pasangNanti')).focus({ preventScroll: true });
 }
 const tutup = () => { el.hidden = true; };
-function tanya() { if (!window.dahSetuju || dahTanya || dipasang() || !diMenu() || Date.now() - baca() < TUNGGU) return; dahTanya = true; papar(); }
+const pernahMain = () => { try { return (JSON.parse(localStorage.getItem('akurider1'))?.kerja?.hantar || 0) > 0; } catch { return false; } }; // jangan halang pemain baru: tanya selepas job pertama
+function tanya() { if (!window.dahSetuju || !pernahMain() || dahTanya || dipasang() || !diMenu() || Date.now() - baca() < TUNGGU) return; dahTanya = true; papar(); }
 const butang = () => { $('#bPasang').hidden = !luar || dipasang() || !(acara || ios || android); };
 function mulaPasang() {
   if (!luar) return; if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));

@@ -72,19 +72,21 @@
 <section id="telefon" hidden aria-label="Tawaran job"><header><b></b><span></span></header><div id="senarai"></div><button id="nanti">Nanti dulu</button></section>
 <section id="pasang" hidden role="dialog" aria-modal="true" aria-labelledby="pasangTajuk"><div><img src="ikon/ikon-192.png" alt="" width="84" height="84"><h2 id="pasangTajuk">Pasang Aku Rider?</h2><p>Game duduk di skrin utama macam app biasa: skrin penuh, dan boleh dibuka walaupun tiada internet.</p><ol hidden></ol><button type="button" id="pasangYa">Pasang</button><button type="button" id="pasangNanti">Main dulu</button></div></section>
 <section id="setuju" hidden role="dialog" aria-modal="true" aria-labelledby="stTajuk"><div>
-  <h2 id="stTajuk" tabindex="-1">Sebelum mula</h2>
-  <div class="syarat">
+  <h2 id="stTajuk" tabindex="-1">Jom jadi rider!</h2>
+  <p id="stRingkas">Percuma, tak perlu daftar. Tanda dua kotak ni dan terus main.</p>
+  <label><input type="checkbox" id="stHak"><i></i><span>Saya setuju dengan syarat hak cipta.</span></label>
+  <label><input type="checkbox" id="stData"><i></i><span>Saya setuju berkongsi nama, email dan nombor telefon untuk pertandingan dan hadiah. Diisi hanya bila saya sertai.</span></label>
+  <details id="stPenuh"><summary>Baca syarat penuh dan privasi</summary><div class="syarat">
     <h3>Hak cipta</h3>
     <p>Kau boleh main Aku Rider secara percuma. Reka bentuk, kod dan gambar game ini hak pemiliknya, kecuali bahan pihak ketiga yang dinyatakan di menu. Jangan salin, jual atau siarkan semula tanpa izin.</p>
     <p>Nama bangunan dan tempat milik tuan masing-masing. Game ini tiada kaitan dengan mereka. Platform rider dalam game ialah rekaan.</p>
     <h3>Maklumat untuk pertandingan</h3>
     <p>Kami akan buat pertandingan kutipan tertinggi dengan hadiah. Untuk itu kami perlukan <b>nama, email dan nombor telefon</b> kau.</p>
     <ul><li>Digunakan untuk sahkan pemenang, hubungi kau dan hantar hadiah sahaja.</li><li>Diambil hanya bila kau sendiri isi borang untuk sertai pertandingan.</li><li>Kalau kau pilih masuk dengan Google, kami simpan nama, email dan gambar profil Google kau, dan simpanan game kau. Ini pilihan, game boleh dimain tanpa akaun.</li><li>Kalau kau hantar mesej di Hubungi kami, nama dan cara hubung digunakan untuk balas mesej itu.</li><li>Tidak dijual, dan tidak dipaparkan kepada pemain lain. Carta hanya tunjuk nama rider yang kau pilih.</li><li>Game juga simpan masa main, jenis peranti, kutipan dan tarikh kau setuju, dengan nombor rawak. Data disimpan di Supabase, Singapura.</li><li>Kau boleh tarik balik bila-bila masa di Syarat dan privasi, dan semua rekod kau dipadam, termasuk akaun dan penyertaan pertandingan.</li><li>Bawah 18 tahun: minta izin ibu bapa atau penjaga dulu.</li></ul>
-  </div>
-  <label><input type="checkbox" id="stHak"><i></i><span>Saya setuju dengan syarat hak cipta.</span></label>
-  <label><input type="checkbox" id="stData"><i></i><span>Saya setuju berkongsi nama, email dan nombor telefon untuk pertandingan dan hadiah.</span></label>
+  </div></details>
   <p id="stPesan" role="status"></p>
-  <button type="button" id="stMasuk" disabled>Setuju dan masuk</button>
+  <button type="button" id="stMasuk" disabled>Setuju dan terus main</button>
+  <button type="button" id="stPilih" disabled>Setuju dan pilih motor dulu</button>
   <button type="button" id="stTarik" hidden>Tarik balik dan padam rekod saya</button>
   <div id="stMuat"><i></i><span></span></div>
 </div></section>
