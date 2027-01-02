@@ -6,11 +6,21 @@ const tarikh = t => new Date(t).toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_
 const baki = t => { const m = Math.max(0, Math.round((new Date(t) - Date.now()) / 6e4)); return m >= 2880 ? Math.floor(m / 1440) + ' hari lagi' : m >= 60 ? Math.floor(m / 60) + ' jam lagi' : m + ' minit lagi'; };
 function baris(t, ringkas) { const li = document.createElement('li'); li.className = t.saya ? 'saya' : ''; const n = document.createElement('b'), k = document.createElement('span'), w = document.createElement('strong'); n.textContent = t.no; k.textContent = t.nama; if (t.online && !ringkas) { const o = document.createElement('i'); o.title = 'Tengah online'; o.setAttribute('role', 'img'); o.setAttribute('aria-label', 'tengah online'); k.append(o); } w.textContent = ringkas ? 'RM' + Math.floor(t.wang) : rm(t.wang); li.append(n, k, w); return li; }
 const bersihNama = v => v.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+// papan pemenang: tiga teratas pertandingan yang baru tamat, pelayan hantar selama 5 hari selepas tarikh tutup
+const juara = $('#juara');
+function hadiahIkutTempat(t) { const v = [...(t || '').matchAll(/RM\s?(\d+(?:\.\d+)?)/gi)].slice(0, 3).map(m => +m[1]); return v.length === 3 && v[0] >= v[1] && v[1] >= v[2] ? v : null; }
+function lukisJuara() {
+  const J = P?.juara, l = J?.atas || [], ada = l.length > 0; juara.hidden = !ada; if (!ada) return; const h = hadiahIkutTempat(J.hadiah), k = JSON.stringify([J, P.id]); if (juara.dataset.k === k) return; juara.dataset.k = k; juara.classList.toggle('tiadaHadiah', !h);
+  $('#juKet').textContent = (J.id === P.id ? '' : J.nama.replace(/\s*\(.*\)$/, '') + '. ') + (J.disahkan ? 'Keputusan rasmi' : 'Menunggu pengesahan');
+  const sel = (n, t, c) => { const e = document.createElement(n); e.textContent = t; if (c) e.className = c; return e; }, kepala = sel('li', '', 'kepala'); kepala.append(sel('span', 'Rider'), sel('span', 'Kutipan'), ...(h ? [sel('span', 'Menang')] : []));
+  juara.querySelector('ol').replaceChildren(kepala, ...l.map(t => { const li = sel('li', '', t.saya ? 'saya' : ''); li.append(sel('b', t.no), sel('span', t.nama, 'nama'), sel('span', 'RM' + Math.floor(t.wang), 'kutip'), ...(h ? [sel('strong', 'RM' + h[t.no - 1])] : [])); return li; }));
+}
+juara.onclick = () => { if (P?.juara && P.juara.id !== P.id) window.open('laporan.html?p=' + P.juara.id, '_blank', 'noopener'); else bukaTanding(); };
 function lukis() {
   const l = data?.atas || []; kecil.hidden = !data; kecil.querySelector('ol').replaceChildren(...l.map(t => baris(t, 1))); kecil.querySelector('p').hidden = l.length > 0; { const n = ingat.baca('akurider_nama'); kecil.querySelector('.tukarNama span').textContent = n ? 'Tukar nama kau' : 'Tekan sini, letak nama kau'; }
   $('#rkSenarai').replaceChildren(...l.map(t => baris(t))); const s = data?.saya; $('#rkPesan').textContent = !data ? 'Carta perlukan internet. Cuba lagi bila ada sambungan.' : !l.length ? 'Belum ada rekod. Siapkan satu hantaran untuk jadi yang pertama.' : s ? (s.no <= 5 ? `Kau di tempat ${s.no}. Pertahankan.` : `Kau di tempat ${s.no} dengan ${rm(s.wang)}.`) : 'Siapkan satu hantaran untuk masuk carta.'; $('#rkOnline').textContent = data ? `${data.online} rider tengah online` : '';
-  jalur.hidden = $('#rkTanding').hidden = !P; if (!P) return; const st = P.keadaan, j = P.saya;
-  jalur.querySelector('b').textContent = P.nama; jalur.querySelector('span').textContent = st === 'tamat' ? 'Dah tamat. Lihat keputusan' : (st === 'akan' ? `Mula ${tarikh(P.mula)}` : `Tutup ${baki(P.tutup)}`) + (j ? '. Kau dah sertai' : '');
+  lukisJuara(); jalur.hidden = $('#rkTanding').hidden = !P; if (!P) return; const st = P.keadaan, j = P.saya;
+  jalur.querySelector('b').textContent = P.nama; jalur.querySelector('span').textContent = st === 'tamat' ? 'Pertandingan sudah tamat' : (st === 'akan' ? `Mula ${tarikh(P.mula)}` : `Tutup ${baki(P.tutup)}`) + (j ? '. Kau dah sertai' : '');
   jalur.querySelector('em').textContent = st === 'tamat' || j ? 'Lihat' : 'Sertai';
   $('#tdTajuk').textContent = P.nama; $('#tdHadiah').hidden = !P.hadiah; $('#tdHadiah span').textContent = P.hadiah;
   $('#tdTarikh').textContent = st === 'tamat' ? `Tamat ${tarikh(P.tutup)}` : `${st === 'akan' ? 'Mula ' + tarikh(P.mula) + '. ' : ''}Tutup ${tarikh(P.tutup)}`;
